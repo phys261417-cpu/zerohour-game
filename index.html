@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZERO HOUR : 5분 파밍 탈출 (무설치 멀티)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', -apple-system, sans-serif; user-select: none; }
+  body { background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; }
+  
+  .screen { width: 900px; height: 620px; background: #1e293b; border: 2px solid #334155; border-radius: 12px; box-shadow: 0 20px 40px rgba(0,0,0,0.6); position: relative; overflow: hidden; }
+  .hidden { display: none !important; }
+
+  /* 로비 화면 */
+  #lobby-screen { padding: 30px; display: flex; flex-direction: column; justify-content: space-between; }
+  .lobby-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 14px; }
+  .title { font-size: 26px; font-weight: 800; color: #38bdf8; letter-spacing: -0.5px; }
+  .subtitle { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+  .money-box { background: #0f172a; padding: 10px 20px; border-radius: 8px; border: 1px solid #eab308; font-size: 20px; font-weight: 700; color: #facc15; }
+
+  .lobby-body { display: grid; grid-template-columns: 1fr 1.3fr; gap: 22px; margin: 18px 0; flex: 1; }
+  .panel { background: #0f172a; border-radius: 10px; padding: 18px; border: 1px solid #334155; display: flex; flex-direction: column; gap: 12px; }
+  .panel h3 { font-size: 16px; color: #e2e8f0; border-bottom: 1px solid #1e293b; padding-bottom: 8px; }
+
+  .input-row { display: grid; grid-template-columns: 1.2fr 1fr; gap: 10px; }
+  label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px; }
+  input[type="text"] { width: 100%; padding: 9px 12px; border-radius: 6px; border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 14px; outline: none; }
+  input[type="text"]:focus { border-color: #38bdf8; }
+
+  .upgrade-item { display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 11px 12px; border-radius: 8px; }
+  .upg-info { display: flex; flex-direction: column; gap: 3px; }
+  .upg-name { font-weight: 700; font-size: 14px; color: #f1f5f9; }
+  .upg-desc { font-size: 12px; color: #94a3b8; }
+  
+  button { cursor: pointer; border: none; border-radius: 6px; font-weight: 700; transition: 0.15s; }
+  .btn-upg { background: #3b82f6; color: white; padding: 8px 14px; font-size: 13px; }
+  .btn-upg:hover:not(:disabled) { background: #2563eb; }
+  .btn-upg:disabled { background: #334155; color: #64748b; cursor: not-allowed; }
+
+  .btn-start { width: 100%; padding: 15px; font-size: 18px; background: #10b981; color: #052e16; font-weight: 800; letter-spacing: 0.5px; }
+  .btn-start:hover { background: #34d399; transform: translateY(-1px); }
+
+  .status-badge { font-size: 12px; padding: 4px 10px; border-radius: 20px; display: inline-block; margin-top: 6px; }
+  .online { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981; }
+  .connecting { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid #38bdf8; }
+  .offline { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; }
+
+  /* 인게임 HUD & 캔버스 */
+  #game-screen { position: relative; }
+  canvas { display: block; background: #0b1120; }
+  .hud-top { position: absolute; top: 14px; left: 16px; right: 16px; display: flex; justify-content: space-between; pointer-events: none; }
+  .hud-pill { background: rgba(15, 23, 42, 0.85); border: 1px solid #334155; padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 700; display: flex; gap: 16px; }
+  .hud-bottom { position: absolute; bottom: 14px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+  .controls-hint { background: rgba(15, 23, 42, 0.75); padding: 6px 12px; border-radius: 6px; font-size: 12px; color: #94a3b8; }
+
+  /* 결과 모달 */
+  #result-modal { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.88); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px; z-index: 10; }
+  #result-title { font-size: 32px; font-weight: 900; }
+  #result-desc { font-size: 16px; color: #cbd5e1; }
+  .btn-lobby { padding: 12px 28px; font-size: 16px; background: #38bdf8; color: #0f172a; }
+</style>
+</head>
+<body>
+
+<!-- 1. 로비 화면 -->
+<div id="lobby-screen" class="screen">
+  <div class="lobby-header">
+    <div>
+      <div class="title">ZERO HOUR : 5분 파밍 탈출</div>
+      <div class="subtitle">친구들과 같은 [방 코드]를 입력하면 실시간으로 함께 파밍하고 탈출합니다!</div>
+      <div id="net-status" class="status-badge connecting">🔄 실시간 멀티 서버 연결 중...</div>
+    </div>
+    <div class="money-box">💰 <span id="ui-gold">0</span> G</div>
+  </div>
+
+  <div class="lobby-body">
+    <!-- 좌측: 프로필 및 출격 -->
+    <div class="panel">
+      <h3>🕵️ 요원 및 채널 설정</h3>
+      <div class="input-row">
+        <div>
+          <label>코드네임 (닉네임)</label>
+          <input type="text" id="input-name" maxlength="10" placeholder="닉네임 입력">
+        </div>
+        <div>
+          <label>방 코드 (친구와 통일)</label>
+          <input type="text" id="input-room" maxlength="12" value="CLASS-1" placeholder="예: 3반">
+        </div>
+      </div>
+
+      <div style="font-size:13px; color:#cbd5e1; line-height:1.65; background:#1e293b; padding:12px; border-radius:8px;">
+        • <b>파밍:</b> 상자 근처에서 <kbd>Space</kbd> 또는 <kbd>E</kbd> 꾹 누르기<br>
+        • <b>탈출:</b> 맵 구석 <b>초록색 구역</b> 안에서 3초 버티기<br>
+        • <b>경고:</b> 빨간 경비 드론에 닿거나 시간 초과 시 전리품 전액 증발!
+      </div>
+
+      <div style="margin-top:auto;">
+        <button class="btn-start" onclick="startGame()">▶ 작전 구역 투입 (출격)</button>
+      </div>
+    </div>
+
+    <!-- 우측: 암시장 업그레이드 -->
+    <div class="panel">
+      <h3>🛠️ 암시장 장비 업그레이드</h3>
+      
+      <div class="upgrade-item">
+        <div class="upg-info">
+          <div class="upg-name">경량 전술 부츠 (Lv.<span id="lvl-speed">1</span>)</div>
+          <div class="upg-desc">이동 속도가 빨라집니다. (현재: <span id="val-speed">200</span>)</div>
+        </div>
+        <button class="btn-upg" id="btn-upg-speed" onclick="buyUpgrade('speed')">100 G</button>
+      </div>
+
+      <div class="upgrade-item">
+        <div class="upg-info">
+          <div class="upg-name">확장 전술 배낭 (Lv.<span id="lvl-bag">1</span>)</div>
+          <div class="upg-desc">한 번에 담을 수 있는 전리품 칸 수입니다. (현재: <span id="val-bag">3</span>칸)</div>
+        </div>
+        <button class="btn-upg" id="btn-upg-bag" onclick="buyUpgrade('bag')">150 G</button>
+      </div>
+
+      <div class="upgrade-item">
+        <div class="upg-info">
+          <div class="upg-name">고속 해킹 툴 (Lv.<span id="lvl-hack">1</span>)</div>
+          <div class="upg-desc">상자 해킹 시간이 단축됩니다. (현재: <span id="val-hack">1.3</span>초)</div>
+        </div>
+        <button class="btn-upg" id="btn-upg-hack" onclick="buyUpgrade('hack')">120 G</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. 인게임 화면 -->
+<div id="game-screen" class="screen hidden">
+  <canvas id="gameCanvas" width="900" height="620"></canvas>
+  
+  <div class="hud-top">
+    <div class="hud-pill">
+      <span>🎒 가방: <b id="hud-bag" style="color:#38bdf8;">0 / 3</b></span>
+      <span>💎 가치: <b id="hud-value" style="color:#facc15;">0 G</b></span>
+    </div>
+    <div class="hud-pill">
+      <span>⏱️ 남은 시간: <b id="hud-time" style="color:#f87171;">180</b>초</span>
+      <span>👥 동시 접속: <b id="hud-players" style="color:#34d399;">1</b>명</span>
+    </div>
+  </div>
+
+  <div class="hud-bottom">
+    <div class="controls-hint">이동: WASD / 방향키 | 상자 열기: Space 또는 E (유지) | 탈출: 초록 구역 진입</div>
+    <div class="controls-hint" id="hud-room-label">방 코드: CLASS-1</div>
+  </div>
+
+  <!-- 결과 모달 -->
+  <div id="result-modal" class="hidden">
+    <div id="result-title">탈출 성공!</div>
+    <div id="result-desc">획득한 전리품을 판매하여 350 G를 얻었습니다.</div>
+    <button class="btn-lobby" onclick="returnToLobby()">로비로 복귀</button>
+  </div>
+</div>
+
+<!-- 가입·키 불필요 무료 실시간 통신 라이브러리 (MQTT over WebSocket) -->
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+
+<script>
+/** =================================================================
+ *  1. 무서버 실시간 멀티플레이 엔진 (공용 WSS 브로커 연동)
+ * ================================================================= */
+const myId = 'agent_' + Math.random().toString(36).substring(2, 9);
+const myColor = `hsl(${Math.floor(Math.random() * 360)}, 80%, 60%)`;
+
+let client = null;
+let isConnected = false;
+let currentTopic = '';
+
+// 무료 공용 WebSocket 브로커 목록 (1번 막히면 2번 자동 백업)
+const BROKERS = [
+  'wss://broker.emqx.io:8084/mqtt',
+  'wss://broker.hivemq.com:8884/mqtt'
+];
+let brokerIndex = 0;
+
+function initNetwork() {
+  const statusEl = document.getElementById('net-status');
+  statusEl.textContent = '🔄 실시간 멀티 서버 연결 중...';
+  statusEl.className = 'status-badge connecting';
+
+  client = mqtt.connect(BROKERS[brokerIndex], {
+    clientId: 'zh_' + myId,
+    clean: true,
+    connectTimeout: 5000,
+    reconnectPeriod: 3000
+  });
+
+  client.on('connect', () => {
+    isConnected = true;
+    statusEl.textContent = '🟢 평생 무료 멀티 서버 연결 완료 (즉시 플레이 가능)';
+    statusEl.className = 'status-badge online';
+    if (gameRunning) subscribeRoom();
+  });
+
+  client.on('error', () => {
+    isConnected = false;
+    brokerIndex = (brokerIndex + 1) % BROKERS.length;
+    statusEl.textContent = '🟡 백업 서버로 재연결 시도 중 (솔로 플레이 가능)';
+    statusEl.className = 'status-badge offline';
+  });
+
+  client.on('message', (topic, message) => {
+    try {
+      const packet = JSON.parse(message.toString());
+      if (packet.sender === myId) return; // 내 패킷 무시
+      handleNetworkPacket(packet);
+    } catch (e) {}
+  });
+}
+
+function subscribeRoom() {
+  if (!isConnected || !client) return;
+  if (currentTopic) client.unsubscribe(currentTopic);
+  const roomCode = (document.getElementById('input-room').value.trim() || 'CLASS-1').toUpperCase();
+  currentTopic = `zerohour_game_v1/room_${roomCode}`;
+  client.subscribe(currentTopic);
+  document.getElementById('hud-room-label').textContent = `방 코드: ${roomCode}`;
+  
+  // 입장 즉시 기존 유저에게 상자 상태 동기화 요청
+  sendPacket({ type: 'SYNC_REQ' });
+}
+
+function sendPacket(data) {
+  if (!isConnected || !client || !currentTopic) return;
+  data.sender = myId;
+  client.publish(currentTopic, JSON.stringify(data), { qos: 0 });
+}
+
+initNetwork();
+
+/** =================================================================
+ *  2. 플레이어 세이브 데이터 (브라우저 로컬 스토리지 영구 저장)
+ * ================================================================= */
+let saveData = JSON.parse(localStorage.getItem('zerohour_save_v2')) || {
+  name: '요원_' + Math.floor(100 + Math.random() * 900),
+  room: 'CLASS-1',
+  gold: 100,
+  upg: { speed: 1, bag: 1, hack: 1 }
+};
+
+function saveProgress() {
+  localStorage.setItem('zerohour_save_v2', JSON.stringify(saveData));
+  updateLobbyUI();
+}
+
+function getStats() {
+  return {
+    speed: 200 + (saveData.upg.speed - 1) * 35,
+    bagCap: 2 + saveData.upg.bag,
+    hackTime: Math.max(0.3, 1.3 - (saveData.upg.hack - 1) * 0.2)
+  };
+}
+
+function getUpgradeCost(type) {
+  const lvl = saveData.upg[type];
+  const base = type === 'speed' ? 100 : type === 'bag' ? 150 : 120;
+  return Math.floor(base * Math.pow(1.5, lvl - 1));
+}
+
+function buyUpgrade(type) {
+  const cost = getUpgradeCost(type);
+  if (saveData.gold >= cost && saveData.upg[type] < 6) {
+    saveData.gold -= cost;
+    saveData.upg[type]++;
+    saveProgress();
+  }
+}
+
+function updateLobbyUI() {
+  document.getElementById('input-name').value = saveData.name;
+  document.getElementById('input-room').value = saveData.room || 'CLASS-1';
+  document.getElementById('ui-gold').textContent = saveData.gold;
+  const stats = getStats();
+
+  ['speed', 'bag', 'hack'].forEach(type => {
+    const lvl = saveData.upg[type];
+    const cost = getUpgradeCost(type);
+    document.getElementById(`lvl-${type}`).textContent = lvl;
+    const btn = document.getElementById(`btn-upg-${type}`);
+    if (lvl >= 6) {
+      btn.textContent = 'MAX';
+      btn.disabled = true;
+    } else {
+      btn.textContent = `${cost} G`;
+      btn.disabled = saveData.gold < cost;
+    }
+  });
+
+  document.getElementById('val-speed').textContent = stats.speed;
+  document.getElementById('val-bag').textContent = stats.bagCap;
+  document.getElementById('val-hack').textContent = stats.hackTime.toFixed(1);
+}
+
+document.getElementById('input-name').addEventListener('change', (e) => {
+  saveData.name = e.target.value.trim() || '무명요원';
+  saveProgress();
+});
+document.getElementById('input-room').addEventListener('change', (e) => {
+  saveData.room = e.target.value.trim().toUpperCase() || 'CLASS-1';
+  saveProgress();
+});
+
+updateLobbyUI();
+
+/** =================================================================
+ *  3. 인게임 엔진 & 상태 동기화 처리
+ * ================================================================= */
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const MAP_W = 1800, MAP_H = 1400;
+
+let gameRunning = false;
+let lastTime = 0;
+let syncTimer = 0;
+let matchTime = 180;
+
+let player = { x: 160, y: 160, r: 16, bag: [], hackProgress: 0, extractProgress: 0 };
+let otherPlayers = {}; // { id: { name, x, y, color, bagValue, lastSeen } }
+let chests = [];
+
+const walls = [
+  { x: 400, y: 250, w: 280, h: 40 },
+  { x: 400, y: 250, w: 40, h: 260 },
+  { x: 1100, y: 200, w: 40, h: 320 },
+  { x: 750, y: 650, w: 300, h: 60 },
+  { x: 300, y: 950, w: 350, h: 40 },
+  { x: 1250, y: 850, w: 260, h: 40 },
+  { x: 1250, y: 850, w: 40, h: 280 }
+];
+
+const extractZones = [
+  { x: MAP_W - 180, y: 60, w: 120, h: 120 },
+  { x: 60, y: MAP_H - 180, w: 120, h: 120 },
+  { x: MAP_W - 180, y: MAP_H - 180, w: 120, h: 120 }
+];
+
+const drones = [
+  { x: 600, y: 500, vx: 130, vy: 90, r: 18 },
+  { x: 1000, y: 400, vx: -110, vy: 140, r: 18 },
+  { x: 900, y: 1000, vx: 150, vy: -100, r: 18 },
+  { x: 1400, y: 600, vx: -130, vy: -120, r: 18 }
+];
+
+const keys = {};
+window.addEventListener('keydown', e => keys[e.code] = true);
+window.addEventListener('keyup', e => keys[e.code] = false);
+
+function generateChests() {
+  const positions = [
+    [520, 360], [220, 620], [880, 220], [1350, 320], [900, 560],
+    [1550, 500], [450, 820], [200, 1150], [720, 1120], [1120, 1180],
+    [1420, 1020], [1620, 1120], [880, 820], [1220, 580], [580, 180]
+  ];
+  return positions.map((pos, idx) => {
+    const rand = Math.random();
+    const tier = rand > 0.85 ? 3 : rand > 0.5 ? 2 : 1;
+    return { id: idx, x: pos[0], y: pos[1], tier, open: false };
+  });
+}
+
+// 네트워크 패킷 수신 처리
+function handleNetworkPacket(pkt) {
+  if (!gameRunning) return;
+
+  if (pkt.type === 'MOVE') {
+    otherPlayers[pkt.sender] = {
+      name: pkt.name,
+      x: pkt.x,
+      y: pkt.y,
+      color: pkt.color,
+      bagValue: pkt.bagValue,
+      lastSeen: performance.now()
+    };
+  } else if (pkt.type === 'CHEST_OPEN') {
+    const target = chests.find(c => c.id === pkt.chestId);
+    if (target) target.open = true;
+    // 모든 상자가 열렸으면 전체 리스폰
+    if (chests.every(c => c.open)) {
+      chests = generateChests();
+      sendPacket({ type: 'CHEST_STATE', chests });
+    }
+  } else if (pkt.type === 'SYNC_REQ') {
+    // 새로 들어온 유저에게 현재 상자 상태 공유
+    sendPacket({ type: 'CHEST_STATE', chests });
+  } else if (pkt.type === 'CHEST_STATE') {
+    if (Array.isArray(pkt.chests) && pkt.chests.length > 0) {
+      chests = pkt.chests;
+    }
+  } else if (pkt.type === 'LEAVE') {
+    delete otherPlayers[pkt.sender];
+  }
+}
+
+function startGame() {
+  saveData.name = document.getElementById('input-name').value.trim() || saveData.name;
+  saveData.room = document.getElementById('input-room').value.trim().toUpperCase() || 'CLASS-1';
+  saveProgress();
+
+  document.getElementById('lobby-screen').classList.add('hidden');
+  document.getElementById('game-screen').classList.remove('hidden');
+  document.getElementById('result-modal').classList.add('hidden');
+
+  player = { x: 160, y: 160, r: 16, bag: [], hackProgress: 0, extractProgress: 0 };
+  otherPlayers = {};
+  chests = generateChests();
+  matchTime = 180;
+  gameRunning = true;
+
+  subscribeRoom();
+  lastTime = performance.now();
+  requestAnimationFrame(gameLoop);
+}
+
+function endGame(success, reason) {
+  gameRunning = false;
+  sendPacket({ type: 'LEAVE' });
+
+  const totalEarned = player.bag.reduce((sum, item) => sum + item.value, 0);
+  const titleEl = document.getElementById('result-title');
+  const descEl = document.getElementById('result-desc');
+
+  if (success) {
+    saveData.gold += totalEarned;
+    saveProgress();
+    titleEl.textContent = '🎉 탈출 성공!';
+    titleEl.style.color = '#34d399';
+    descEl.textContent = `전리품 ${player.bag.length}개를 암시장에 팔아 +${totalEarned} G를 획득했습니다!`;
+  } else {
+    titleEl.textContent = '💀 작전 실패';
+    titleEl.style.color = '#f87171';
+    descEl.textContent = `${reason} 가방에 있던 ${totalEarned} G 상당의 전리품을 모두 잃었습니다.`;
+  }
+
+  document.getElementById('result-modal').classList.remove('hidden');
+}
+
+function returnToLobby() {
+  document.getElementById('game-screen').classList.add('hidden');
+  document.getElementById('lobby-screen').classList.remove('hidden');
+  updateLobbyUI();
+}
+
+window.addEventListener('beforeunload', () => {
+  if (gameRunning) sendPacket({ type: 'LEAVE' });
+});
+
+/** =================================================================
+ *  4. 업데이트 및 60FPS 렌더링 루프
+ * ================================================================= */
+function gameLoop(now) {
+  if (!gameRunning) return;
+  const dt = Math.min((now - lastTime) / 1000, 0.05);
+  lastTime = now;
+
+  update(dt, now);
+  render();
+
+  requestAnimationFrame(gameLoop);
+}
+
+function update(dt, now) {
+  const stats = getStats();
+
+  matchTime -= dt;
+  if (matchTime <= 0) {
+    return endGame(false, '제한 시간이 초과되었습니다.');
+  }
+
+  // 1. 이동 처리
+  let dx = 0, dy = 0;
+  if (keys['KeyW'] || keys['ArrowUp']) dy -= 1;
+  if (keys['KeyS'] || keys['ArrowDown']) dy += 1;
+  if (keys['KeyA'] || keys['ArrowLeft']) dx -= 1;
+  if (keys['KeyD'] || keys['ArrowRight']) dx += 1;
+
+  if (dx !== 0 || dy !== 0) {
+    const len = Math.hypot(dx, dy);
+    dx /= len; dy /= len;
+    const nextX = Math.max(player.r, Math.min(MAP_W - player.r, player.x + dx * stats.speed * dt));
+    const nextY = Math.max(player.r, Math.min(MAP_H - player.r, player.y + dy * stats.speed * dt));
+
+    if (!checkWallCollision(nextX, player.y, player.r)) player.x = nextX;
+    if (!checkWallCollision(player.x, nextY, player.r)) player.y = nextY;
+  }
+
+  // 2. 상자 파밍
+  let nearChest = null;
+  if (player.bag.length < stats.bagCap) {
+    for (const c of chests) {
+      if (!c.open && Math.hypot(player.x - c.x, player.y - c.y) < 42) {
+        nearChest = c;
+        break;
+      }
+    }
+  }
+
+  if (nearChest && (keys['Space'] || keys['KeyE'])) {
+    player.hackProgress += dt / stats.hackTime;
+    if (player.hackProgress >= 1) {
+      player.hackProgress = 0;
+      nearChest.open = true;
+      const reward = nearChest.tier === 3 ? { name: '기밀 코어', value: 300 }
+                   : nearChest.tier === 2 ? { name: '군용 부품', value: 120 }
+                   : { name: '고철 뭉치', value: 50 };
+      player.bag.push(reward);
+
+      // 상자 열림 이벤트 브로드캐스트
+      sendPacket({ type: 'CHEST_OPEN', chestId: nearChest.id });
+
+      if (chests.every(c => c.open)) {
+        chests = generateChests();
+        sendPacket({ type: 'CHEST_STATE', chests });
+      }
+    }
+  } else {
+    player.hackProgress = 0;
+  }
+
+  // 3. 탈출구 판정
+  const inExtract = extractZones.some(z =>
+    player.x > z.x && player.x < z.x + z.w && player.y > z.y && player.y < z.y + z.h
+  );
+  if (inExtract) {
+    player.extractProgress += dt / 3.0;
+    if (player.extractProgress >= 1) {
+      return endGame(true);
+    }
+  } else {
+    player.extractProgress = 0;
+  }
+
+  // 4. 경비 드론 순찰
+  for (const d of drones) {
+    d.x += d.vx * dt;
+    d.y += d.vy * dt;
+    if (d.x < 40 || d.x > MAP_W - 40) d.vx *= -1;
+    if (d.y < 40 || d.y > MAP_H - 40) d.vy *= -1;
+
+    if (Math.hypot(player.x - d.x, player.y - d.y) < player.r + d.r - 4) {
+      return endGame(false, '경비 드론에게 격추되었습니다.');
+    }
+  }
+
+  // 5. 위치 전송 (초당 12회) & 3초 이상 응답 없는 유령 유저 정리
+  syncTimer += dt;
+  if (syncTimer >= 0.08) {
+    syncTimer = 0;
+    const bagValue = player.bag.reduce((s, i) => s + i.value, 0);
+    sendPacket({
+      type: 'MOVE',
+      name: saveData.name,
+      x: Math.round(player.x),
+      y: Math.round(player.y),
+      color: myColor,
+      bagValue
+    });
+
+    for (const [id, p] of Object.entries(otherPlayers)) {
+      if (now - p.lastSeen > 3500) delete otherPlayers[id];
+    }
+  }
+
+  // HUD 업데이트
+  document.getElementById('hud-bag').textContent = `${player.bag.length} / ${stats.bagCap}`;
+  document.getElementById('hud-value').textContent = `${player.bag.reduce((s, i) => s + i.value, 0)} G`;
+  document.getElementById('hud-time').textContent = Math.ceil(matchTime);
+  document.getElementById('hud-players').textContent = Object.keys(otherPlayers).length + 1;
+}
+
+function checkWallCollision(cx, cy, r) {
+  return walls.some(w =>
+    cx + r > w.x && cx - r < w.x + w.w && cy + r > w.y && cy - r < w.y + w.h
+  );
+}
+
+function render() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const camX = Math.max(0, Math.min(MAP_W - canvas.width, player.x - canvas.width / 2));
+  const camY = Math.max(0, Math.min(MAP_H - canvas.height, player.y - canvas.height / 2));
+
+  ctx.save();
+  ctx.translate(-camX, -camY);
+
+  // 배경 그리드
+  ctx.strokeStyle = '#1e293b';
+  ctx.lineWidth = 1;
+  for (let x = 0; x <= MAP_W; x += 80) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, MAP_H); ctx.stroke();
+  }
+  for (let y = 0; y <= MAP_H; y += 80) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(MAP_W, y); ctx.stroke();
+  }
+
+  // 외곽선
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(0, 0, MAP_W, MAP_H);
+
+  // 탈출 구역
+  for (const z of extractZones) {
+    ctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
+    ctx.fillRect(z.x, z.y, z.w, z.h);
+    ctx.strokeStyle = '#10b981';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(z.x, z.y, z.w, z.h);
+    ctx.fillStyle = '#34d399';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('EXIT (탈출구)', z.x + z.w / 2, z.y + z.h / 2 + 4);
+  }
+
+  // 벽
+  ctx.fillStyle = '#334155';
+  for (const w of walls) {
+    ctx.fillRect(w.x, w.y, w.w, w.h);
+  }
+
+  // 파밍 상자 (주황:일반, 보라:희귀, 노랑:전설)
+  for (const c of chests) {
+    if (c.open) continue;
+    ctx.fillStyle = c.tier === 3 ? '#facc15' : c.tier === 2 ? '#a855f7' : '#fb923c';
+    ctx.fillRect(c.x - 14, c.y - 14, 28, 28);
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(c.x - 14, c.y - 14, 28, 28);
+  }
+
+  // 다른 플레이어
+  for (const p of Object.values(otherPlayers)) {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 16, 0, Math.PI * 2);
+    ctx.fillStyle = p.color || '#94a3b8';
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${p.name} (${p.bagValue || 0}G)`, p.x, p.y - 24);
+  }
+
+  // 내 플레이어
+  ctx.beginPath();
+  ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2);
+  ctx.fillStyle = '#38bdf8';
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#fff';
+  ctx.stroke();
+
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(saveData.name, player.x, player.y - 24);
+
+  // 경비 드론
+  for (const d of drones) {
+    ctx.beginPath();
+    ctx.arc(d.x, d.y, d.r + 12, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(239, 68, 68, 0.15)';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+    ctx.fillStyle = '#ef4444';
+    ctx.fill();
+  }
+
+  // 진행 바
+  if (player.hackProgress > 0 || player.extractProgress > 0) {
+    const prog = Math.max(player.hackProgress, player.extractProgress);
+    const label = player.hackProgress > 0 ? '해킹 중...' : '탈출 중...';
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(player.x - 30, player.y + 24, 60, 8);
+    ctx.fillStyle = player.hackProgress > 0 ? '#facc15' : '#10b981';
+    ctx.fillRect(player.x - 30, player.y + 24, 60 * prog, 8);
+    ctx.fillStyle = '#fff';
+    ctx.font = '11px sans-serif';
+    ctx.fillText(label, player.x, player.y + 44);
+  }
+
+  ctx.restore();
+}
+</script>
+</body>
+</html>
