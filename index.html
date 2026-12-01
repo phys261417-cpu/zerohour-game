@@ -197,10 +197,10 @@
 
 <script>
 /** =================================================================
- *  1. SUPABASE 클라우드 DB 설정 (입력하신 프로젝트 값 적용 완료)
+ *  1. SUPABASE 클라우드 DB 설정 (정식 Legacy anon public 키 적용 완료)
  * ================================================================= */
 const SUPABASE_URL = 'https://ftkrqkquupsdnlmccpgn.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_PX2EBBv6Q0x11cZDGu9tPQ_A3W-cchz';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ0a3Jxa3F1dXBzZG5sbWNjcGduIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNTYzMDAsImV4cCI6MjExMTYzMjMwMH0.bz_GFKmQr4EGv1wcGe0QJWTQ3gON8izW9d6B9c924fs';
 
 let sbClient = null;
 let isCloudReady = false;
@@ -292,7 +292,7 @@ async function handleLogin() {
     finishLogin();
   } catch (err) {
     console.error(err);
-    msgEl.textContent = '⚠️ DB 연결 오류: SQL Editor에서 players 테이블 생성 여부를 확인하세요.';
+    msgEl.textContent = '⚠️ DB 연결 오류: ' + (err.message || 'SQL 테이블 설정을 확인하세요.');
     btn.disabled = false;
   }
 }
