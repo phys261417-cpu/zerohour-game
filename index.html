@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ZERO HOUR : 5분 파밍 탈출 (무설치 멀티)</title>
+<title>ZERO HOUR : 5분 파밍 탈출 (클라우드 저장)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', -apple-system, sans-serif; user-select: none; }
   body { background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; }
@@ -11,21 +11,30 @@
   .screen { width: 900px; height: 620px; background: #1e293b; border: 2px solid #334155; border-radius: 12px; box-shadow: 0 20px 40px rgba(0,0,0,0.6); position: relative; overflow: hidden; }
   .hidden { display: none !important; }
 
+  /* 로그인 오버레이 */
+  #auth-overlay { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.94); z-index: 20; display: flex; justify-content: center; align-items: center; }
+  .auth-card { width: 380px; background: #1e293b; border: 1px solid #475569; border-radius: 12px; padding: 28px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 15px 35px rgba(0,0,0,0.5); }
+  .auth-card h2 { font-size: 22px; color: #38bdf8; text-align: center; }
+  .auth-card p { font-size: 13px; color: #94a3b8; text-align: center; line-height: 1.5; }
+  .auth-msg { font-size: 12px; text-align: center; min-height: 18px; color: #facc15; }
+
   /* 로비 화면 */
   #lobby-screen { padding: 30px; display: flex; flex-direction: column; justify-content: space-between; }
   .lobby-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 14px; }
   .title { font-size: 26px; font-weight: 800; color: #38bdf8; letter-spacing: -0.5px; }
   .subtitle { font-size: 13px; color: #94a3b8; margin-top: 4px; }
-  .money-box { background: #0f172a; padding: 10px 20px; border-radius: 8px; border: 1px solid #eab308; font-size: 20px; font-weight: 700; color: #facc15; }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  .money-box { background: #0f172a; padding: 10px 18px; border-radius: 8px; border: 1px solid #eab308; font-size: 20px; font-weight: 700; color: #facc15; }
+  .btn-logout { background: #334155; color: #cbd5e1; padding: 10px 14px; font-size: 13px; }
+  .btn-logout:hover { background: #475569; }
 
   .lobby-body { display: grid; grid-template-columns: 1fr 1.3fr; gap: 22px; margin: 18px 0; flex: 1; }
   .panel { background: #0f172a; border-radius: 10px; padding: 18px; border: 1px solid #334155; display: flex; flex-direction: column; gap: 12px; }
   .panel h3 { font-size: 16px; color: #e2e8f0; border-bottom: 1px solid #1e293b; padding-bottom: 8px; }
 
-  .input-row { display: grid; grid-template-columns: 1.2fr 1fr; gap: 10px; }
   label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px; }
-  input[type="text"] { width: 100%; padding: 9px 12px; border-radius: 6px; border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 14px; outline: none; }
-  input[type="text"]:focus { border-color: #38bdf8; }
+  input[type="text"], input[type="password"] { width: 100%; padding: 10px 12px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; outline: none; }
+  input:focus { border-color: #38bdf8; }
 
   .upgrade-item { display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 11px 12px; border-radius: 8px; }
   .upg-info { display: flex; flex-direction: column; gap: 3px; }
@@ -33,6 +42,10 @@
   .upg-desc { font-size: 12px; color: #94a3b8; }
   
   button { cursor: pointer; border: none; border-radius: 6px; font-weight: 700; transition: 0.15s; }
+  .btn-primary { width: 100%; padding: 12px; background: #38bdf8; color: #0f172a; font-size: 15px; font-weight: 800; }
+  .btn-primary:hover:not(:disabled) { background: #7dd3fc; }
+  .btn-primary:disabled { background: #475569; color: #94a3b8; cursor: wait; }
+
   .btn-upg { background: #3b82f6; color: white; padding: 8px 14px; font-size: 13px; }
   .btn-upg:hover:not(:disabled) { background: #2563eb; }
   .btn-upg:disabled { background: #334155; color: #64748b; cursor: not-allowed; }
@@ -40,9 +53,9 @@
   .btn-start { width: 100%; padding: 15px; font-size: 18px; background: #10b981; color: #052e16; font-weight: 800; letter-spacing: 0.5px; }
   .btn-start:hover { background: #34d399; transform: translateY(-1px); }
 
-  .status-badge { font-size: 12px; padding: 4px 10px; border-radius: 20px; display: inline-block; margin-top: 6px; }
+  .badges { display: flex; gap: 8px; margin-top: 6px; }
+  .status-badge { font-size: 11px; padding: 4px 10px; border-radius: 20px; display: inline-block; }
   .online { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981; }
-  .connecting { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid #38bdf8; }
   .offline { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; }
 
   /* 인게임 HUD & 캔버스 */
@@ -62,130 +75,331 @@
 </head>
 <body>
 
-<!-- 1. 로비 화면 -->
-<div id="lobby-screen" class="screen">
-  <div class="lobby-header">
-    <div>
-      <div class="title">ZERO HOUR : 5분 파밍 탈출</div>
-      <div class="subtitle">친구들과 같은 [방 코드]를 입력하면 실시간으로 함께 파밍하고 탈출합니다!</div>
-      <div id="net-status" class="status-badge connecting">🔄 실시간 멀티 서버 연결 중...</div>
+<div class="screen">
+  <!-- 0. 클라우드 로그인 / 자동 가입 창 -->
+  <div id="auth-overlay">
+    <div class="auth-card">
+      <h2>🕵️ ZERO HOUR 요원 인증</h2>
+      <p>닉네임과 비밀번호를 입력하면 어느 크롬북에서든 골드와 장비가 자동으로 불러와집니다.<br>(신규 닉네임은 즉시 계정이 생성됩니다)</p>
+      <div>
+        <label>코드네임 (닉네임)</label>
+        <input type="text" id="login-name" maxlength="12" placeholder="예: 홍길동">
+      </div>
+      <div>
+        <label>비밀번호 (숫자/문자 자유)</label>
+        <input type="password" id="login-pin" maxlength="16" placeholder="비밀번호 입력">
+      </div>
+      <div class="auth-msg" id="auth-msg"></div>
+      <button class="btn-primary" id="btn-login" onclick="handleLogin()">접속 및 데이터 불러오기</button>
     </div>
-    <div class="money-box">💰 <span id="ui-gold">0</span> G</div>
   </div>
 
-  <div class="lobby-body">
-    <!-- 좌측: 프로필 및 출격 -->
-    <div class="panel">
-      <h3>🕵️ 요원 및 채널 설정</h3>
-      <div class="input-row">
-        <div>
-          <label>코드네임 (닉네임)</label>
-          <input type="text" id="input-name" maxlength="10" placeholder="닉네임 입력">
-        </div>
-        <div>
-          <label>방 코드 (친구와 통일)</label>
-          <input type="text" id="input-room" maxlength="12" value="CLASS-1" placeholder="예: 3반">
+  <!-- 1. 로비 화면 -->
+  <div id="lobby-screen" style="height:100%; padding:30px; display:flex; flex-direction:column; justify-content:space-between;">
+    <div class="lobby-header">
+      <div>
+        <div class="title">ZERO HOUR : 5분 파밍 탈출</div>
+        <div class="subtitle">환영합니다, <b id="ui-username" style="color:#f8fafc;">요원</b>님! 같은 [방 코드]로 친구들과 함께 출격하세요.</div>
+        <div class="badges">
+          <span id="net-status" class="status-badge offline">🔄 멀티 서버 연결 중...</span>
+          <span id="db-status" class="status-badge offline">☁️ 클라우드 동기화 확인 중</span>
         </div>
       </div>
-
-      <div style="font-size:13px; color:#cbd5e1; line-height:1.65; background:#1e293b; padding:12px; border-radius:8px;">
-        • <b>파밍:</b> 상자 근처에서 <kbd>Space</kbd> 또는 <kbd>E</kbd> 꾹 누르기<br>
-        • <b>탈출:</b> 맵 구석 <b>초록색 구역</b> 안에서 3초 버티기<br>
-        • <b>경고:</b> 빨간 경비 드론에 닿거나 시간 초과 시 전리품 전액 증발!
-      </div>
-
-      <div style="margin-top:auto;">
-        <button class="btn-start" onclick="startGame()">▶ 작전 구역 투입 (출격)</button>
+      <div class="header-right">
+        <div class="money-box">💰 <span id="ui-gold">100</span> G</div>
+        <button class="btn-logout" onclick="logout()">로그아웃</button>
       </div>
     </div>
 
-    <!-- 우측: 암시장 업그레이드 -->
-    <div class="panel">
-      <h3>🛠️ 암시장 장비 업그레이드</h3>
-      
-      <div class="upgrade-item">
-        <div class="upg-info">
-          <div class="upg-name">경량 전술 부츠 (Lv.<span id="lvl-speed">1</span>)</div>
-          <div class="upg-desc">이동 속도가 빨라집니다. (현재: <span id="val-speed">200</span>)</div>
+    <div class="lobby-body">
+      <!-- 좌측: 채널 설정 및 출격 -->
+      <div class="panel">
+        <h3>📡 작전 채널 설정</h3>
+        <div>
+          <label>방 코드 (친구들과 똑같이 입력)</label>
+          <input type="text" id="input-room" maxlength="12" value="CLASS-1" style="background:#1e293b;">
         </div>
-        <button class="btn-upg" id="btn-upg-speed" onclick="buyUpgrade('speed')">100 G</button>
+
+        <div style="font-size:13px; color:#cbd5e1; line-height:1.65; background:#1e293b; padding:12px; border-radius:8px;">
+          • <b>파밍:</b> 상자 근처에서 <kbd>Space</kbd> 또는 <kbd>E</kbd> 꾹 누르기<br>
+          • <b>탈출:</b> 맵 구석 <b>초록색 구역</b> 안에서 3초 버티기<br>
+          • <b>저장:</b> 탈출 성공 및 업그레이드 시 클라우드에 즉시 자동 저장됩니다.
+        </div>
+
+        <div style="margin-top:auto;">
+          <button class="btn-start" onclick="startGame()">▶ 작전 구역 투입 (출격)</button>
+        </div>
       </div>
 
-      <div class="upgrade-item">
-        <div class="upg-info">
-          <div class="upg-name">확장 전술 배낭 (Lv.<span id="lvl-bag">1</span>)</div>
-          <div class="upg-desc">한 번에 담을 수 있는 전리품 칸 수입니다. (현재: <span id="val-bag">3</span>칸)</div>
+      <!-- 우측: 암시장 업그레이드 -->
+      <div class="panel">
+        <h3>🛠️ 암시장 장비 업그레이드</h3>
+        
+        <div class="upgrade-item">
+          <div class="upg-info">
+            <div class="upg-name">경량 전술 부츠 (Lv.<span id="lvl-speed">1</span>)</div>
+            <div class="upg-desc">이동 속도가 빨라집니다. (현재: <span id="val-speed">200</span>)</div>
+          </div>
+          <button class="btn-upg" id="btn-upg-speed" onclick="buyUpgrade('speed')">100 G</button>
         </div>
-        <button class="btn-upg" id="btn-upg-bag" onclick="buyUpgrade('bag')">150 G</button>
-      </div>
 
-      <div class="upgrade-item">
-        <div class="upg-info">
-          <div class="upg-name">고속 해킹 툴 (Lv.<span id="lvl-hack">1</span>)</div>
-          <div class="upg-desc">상자 해킹 시간이 단축됩니다. (현재: <span id="val-hack">1.3</span>초)</div>
+        <div class="upgrade-item">
+          <div class="upg-info">
+            <div class="upg-name">확장 전술 배낭 (Lv.<span id="lvl-bag">1</span>)</div>
+            <div class="upg-desc">한 번에 담을 수 있는 전리품 칸 수입니다. (현재: <span id="val-bag">3</span>칸)</div>
+          </div>
+          <button class="btn-upg" id="btn-upg-bag" onclick="buyUpgrade('bag')">150 G</button>
         </div>
-        <button class="btn-upg" id="btn-upg-hack" onclick="buyUpgrade('hack')">120 G</button>
+
+        <div class="upgrade-item">
+          <div class="upg-info">
+            <div class="upg-name">고속 해킹 툴 (Lv.<span id="lvl-hack">1</span>)</div>
+            <div class="upg-desc">상자 해킹 시간이 단축됩니다. (현재: <span id="val-hack">1.3</span>초)</div>
+          </div>
+          <button class="btn-upg" id="btn-upg-hack" onclick="buyUpgrade('hack')">120 G</button>
+        </div>
       </div>
+    </div>
+  </div>
+
+  <!-- 2. 인게임 화면 -->
+  <div id="game-screen" class="hidden" style="height:100%;">
+    <canvas id="gameCanvas" width="900" height="620"></canvas>
+    
+    <div class="hud-top">
+      <div class="hud-pill">
+        <span>🎒 가방: <b id="hud-bag" style="color:#38bdf8;">0 / 3</b></span>
+        <span>💎 가치: <b id="hud-value" style="color:#facc15;">0 G</b></span>
+      </div>
+      <div class="hud-pill">
+        <span>⏱️ 남은 시간: <b id="hud-time" style="color:#f87171;">180</b>초</span>
+        <span>👥 동시 접속: <b id="hud-players" style="color:#34d399;">1</b>명</span>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="controls-hint">이동: WASD / 방향키 | 상자 열기: Space 또는 E (유지) | 탈출: 초록 구역 진입</div>
+      <div class="controls-hint" id="hud-room-label">방 코드: CLASS-1</div>
+    </div>
+
+    <!-- 결과 모달 -->
+    <div id="result-modal" class="hidden">
+      <div id="result-title">탈출 성공!</div>
+      <div id="result-desc">획득한 전리품을 판매하여 350 G를 얻었습니다.</div>
+      <button class="btn-lobby" onclick="returnToLobby()">로비로 복귀</button>
     </div>
   </div>
 </div>
 
-<!-- 2. 인게임 화면 -->
-<div id="game-screen" class="screen hidden">
-  <canvas id="gameCanvas" width="900" height="620"></canvas>
-  
-  <div class="hud-top">
-    <div class="hud-pill">
-      <span>🎒 가방: <b id="hud-bag" style="color:#38bdf8;">0 / 3</b></span>
-      <span>💎 가치: <b id="hud-value" style="color:#facc15;">0 G</b></span>
-    </div>
-    <div class="hud-pill">
-      <span>⏱️ 남은 시간: <b id="hud-time" style="color:#f87171;">180</b>초</span>
-      <span>👥 동시 접속: <b id="hud-players" style="color:#34d399;">1</b>명</span>
-    </div>
-  </div>
-
-  <div class="hud-bottom">
-    <div class="controls-hint">이동: WASD / 방향키 | 상자 열기: Space 또는 E (유지) | 탈출: 초록 구역 진입</div>
-    <div class="controls-hint" id="hud-room-label">방 코드: CLASS-1</div>
-  </div>
-
-  <!-- 결과 모달 -->
-  <div id="result-modal" class="hidden">
-    <div id="result-title">탈출 성공!</div>
-    <div id="result-desc">획득한 전리품을 판매하여 350 G를 얻었습니다.</div>
-    <button class="btn-lobby" onclick="returnToLobby()">로비로 복귀</button>
-  </div>
-</div>
-
-<!-- 가입·키 불필요 무료 실시간 통신 라이브러리 (MQTT over WebSocket) -->
+<!-- Supabase 공식 JS SDK & 무서버 실시간 멀티 MQTT SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 
 <script>
 /** =================================================================
- *  1. 무서버 실시간 멀티플레이 엔진 (공용 WSS 브로커 연동)
+ *  1. SUPABASE 클라우드 DB 설정 (입력하신 프로젝트 값 적용 완료)
  * ================================================================= */
-const myId = 'agent_' + Math.random().toString(36).substring(2, 9);
+const SUPABASE_URL = 'https://ftkrqkquupsdnlmccpgn.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_PX2EBBv6Q0x11cZDGu9tPQ_A3W-cchz';
+
+let sbClient = null;
+let isCloudReady = false;
+
+try {
+  if (SUPABASE_URL.startsWith('https://')) {
+    sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    isCloudReady = true;
+    document.getElementById('db-status').textContent = '☁️ Supabase 클라우드 저장 활성화됨';
+    document.getElementById('db-status').className = 'status-badge online';
+  } else {
+    throw new Error('키 미설정');
+  }
+} catch (e) {
+  document.getElementById('db-status').textContent = '🟡 로컬 테스트 모드 (Supabase 키 확인 필요)';
+  document.getElementById('db-status').className = 'status-badge offline';
+}
+
+/** =================================================================
+ *  2. 계정 인증 및 클라우드 자동 저장·불러오기
+ * ================================================================= */
+let currentUser = {
+  username: '',
+  pin: '',
+  gold: 100,
+  upg: { speed: 1, bag: 1, hack: 1 }
+};
+
+async function handleLogin() {
+  const nameInput = document.getElementById('login-name').value.trim();
+  const pinInput = document.getElementById('login-pin').value.trim();
+  const msgEl = document.getElementById('auth-msg');
+  const btn = document.getElementById('btn-login');
+
+  if (!nameInput || !pinInput) {
+    msgEl.textContent = '⚠️ 코드네임과 비밀번호를 모두 입력해 주세요.';
+    return;
+  }
+
+  btn.disabled = true;
+  msgEl.textContent = '클라우드 서버에서 요원 데이터를 확인 중...';
+
+  if (!isCloudReady) {
+    const local = JSON.parse(localStorage.getItem('zh_local_' + nameInput));
+    if (local && local.pin !== pinInput) {
+      msgEl.textContent = '❌ 비밀번호가 일치하지 않습니다.';
+      btn.disabled = false;
+      return;
+    }
+    currentUser = local || { username: nameInput, pin: pinInput, gold: 100, upg: { speed: 1, bag: 1, hack: 1 } };
+    localStorage.setItem('zh_local_' + nameInput, JSON.stringify(currentUser));
+    finishLogin();
+    return;
+  }
+
+  try {
+    const { data, error } = await sbClient
+      .from('players')
+      .select('*')
+      .eq('username', nameInput)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (data) {
+      if (data.pin !== pinInput) {
+        msgEl.textContent = '❌ 이미 등록된 코드네임입니다. 비밀번호가 틀렸습니다.';
+        btn.disabled = false;
+        return;
+      }
+      currentUser = {
+        username: data.username,
+        pin: data.pin,
+        gold: data.gold,
+        upg: data.upg || { speed: 1, bag: 1, hack: 1 }
+      };
+    } else {
+      const newUser = {
+        username: nameInput,
+        pin: pinInput,
+        gold: 100,
+        upg: { speed: 1, bag: 1, hack: 1 }
+      };
+      const { error: insertErr } = await sbClient.from('players').insert([newUser]);
+      if (insertErr) throw insertErr;
+      currentUser = newUser;
+    }
+
+    finishLogin();
+  } catch (err) {
+    console.error(err);
+    msgEl.textContent = '⚠️ DB 연결 오류: SQL Editor에서 players 테이블 생성 여부를 확인하세요.';
+    btn.disabled = false;
+  }
+}
+
+function finishLogin() {
+  document.getElementById('btn-login').disabled = false;
+  document.getElementById('auth-msg').textContent = '';
+  document.getElementById('auth-overlay').classList.add('hidden');
+  document.getElementById('ui-username').textContent = currentUser.username;
+  updateLobbyUI();
+}
+
+function logout() {
+  currentUser = { username: '', pin: '', gold: 100, upg: { speed: 1, bag: 1, hack: 1 } };
+  document.getElementById('login-pin').value = '';
+  document.getElementById('auth-overlay').classList.remove('hidden');
+}
+
+async function syncCloudSave() {
+  updateLobbyUI();
+  if (!currentUser.username) return;
+
+  if (!isCloudReady) {
+    localStorage.setItem('zh_local_' + currentUser.username, JSON.stringify(currentUser));
+    return;
+  }
+
+  const dbBadge = document.getElementById('db-status');
+  dbBadge.textContent = '⏳ 클라우드 저장 중...';
+
+  const { error } = await sbClient
+    .from('players')
+    .update({ gold: currentUser.gold, upg: currentUser.upg })
+    .eq('username', currentUser.username);
+
+  if (!error) {
+    dbBadge.textContent = '☁️ 클라우드 동기화 완료';
+    dbBadge.className = 'status-badge online';
+  } else {
+    dbBadge.textContent = '⚠️ 저장 실패 (네트워크 확인)';
+    dbBadge.className = 'status-badge offline';
+  }
+}
+
+function getStats() {
+  return {
+    speed: 200 + (currentUser.upg.speed - 1) * 35,
+    bagCap: 2 + currentUser.upg.bag,
+    hackTime: Math.max(0.3, 1.3 - (currentUser.upg.hack - 1) * 0.2)
+  };
+}
+
+function getUpgradeCost(type) {
+  const lvl = currentUser.upg[type];
+  const base = type === 'speed' ? 100 : type === 'bag' ? 150 : 120;
+  return Math.floor(base * Math.pow(1.5, lvl - 1));
+}
+
+async function buyUpgrade(type) {
+  const cost = getUpgradeCost(type);
+  if (currentUser.gold >= cost && currentUser.upg[type] < 6) {
+    currentUser.gold -= cost;
+    currentUser.upg[type]++;
+    await syncCloudSave();
+  }
+}
+
+function updateLobbyUI() {
+  document.getElementById('ui-gold').textContent = currentUser.gold;
+  const stats = getStats();
+
+  ['speed', 'bag', 'hack'].forEach(type => {
+    const lvl = currentUser.upg[type];
+    const cost = getUpgradeCost(type);
+    document.getElementById(`lvl-${type}`).textContent = lvl;
+    const btn = document.getElementById(`btn-upg-${type}`);
+    if (lvl >= 6) {
+      btn.textContent = 'MAX';
+      btn.disabled = true;
+    } else {
+      btn.textContent = `${cost} G`;
+      btn.disabled = currentUser.gold < cost;
+    }
+  });
+
+  document.getElementById('val-speed').textContent = stats.speed;
+  document.getElementById('val-bag').textContent = stats.bagCap;
+  document.getElementById('val-hack').textContent = stats.hackTime.toFixed(1);
+}
+
+/** =================================================================
+ *  3. 실시간 멀티플레이 통신 엔진 (MQTT over WSS)
+ * ================================================================= */
+const mySessionId = 'agent_' + Math.random().toString(36).substring(2, 9);
 const myColor = `hsl(${Math.floor(Math.random() * 360)}, 80%, 60%)`;
 
 let client = null;
 let isConnected = false;
 let currentTopic = '';
 
-// 무료 공용 WebSocket 브로커 목록 (1번 막히면 2번 자동 백업)
-const BROKERS = [
-  'wss://broker.emqx.io:8084/mqtt',
-  'wss://broker.hivemq.com:8884/mqtt'
-];
+const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 let brokerIndex = 0;
 
 function initNetwork() {
   const statusEl = document.getElementById('net-status');
-  statusEl.textContent = '🔄 실시간 멀티 서버 연결 중...';
-  statusEl.className = 'status-badge connecting';
-
   client = mqtt.connect(BROKERS[brokerIndex], {
-    clientId: 'zh_' + myId,
+    clientId: 'zh_' + mySessionId,
     clean: true,
     connectTimeout: 5000,
     reconnectPeriod: 3000
@@ -193,7 +407,7 @@ function initNetwork() {
 
   client.on('connect', () => {
     isConnected = true;
-    statusEl.textContent = '🟢 평생 무료 멀티 서버 연결 완료 (즉시 플레이 가능)';
+    statusEl.textContent = '🟢 실시간 멀티 서버 연결됨';
     statusEl.className = 'status-badge online';
     if (gameRunning) subscribeRoom();
   });
@@ -201,14 +415,14 @@ function initNetwork() {
   client.on('error', () => {
     isConnected = false;
     brokerIndex = (brokerIndex + 1) % BROKERS.length;
-    statusEl.textContent = '🟡 백업 서버로 재연결 시도 중 (솔로 플레이 가능)';
+    statusEl.textContent = '🟡 백업 서버 재연결 중';
     statusEl.className = 'status-badge offline';
   });
 
   client.on('message', (topic, message) => {
     try {
       const packet = JSON.parse(message.toString());
-      if (packet.sender === myId) return; // 내 패킷 무시
+      if (packet.sender === mySessionId) return;
       handleNetworkPacket(packet);
     } catch (e) {}
   });
@@ -218,98 +432,22 @@ function subscribeRoom() {
   if (!isConnected || !client) return;
   if (currentTopic) client.unsubscribe(currentTopic);
   const roomCode = (document.getElementById('input-room').value.trim() || 'CLASS-1').toUpperCase();
-  currentTopic = `zerohour_game_v1/room_${roomCode}`;
+  currentTopic = `zerohour_game_v2/room_${roomCode}`;
   client.subscribe(currentTopic);
   document.getElementById('hud-room-label').textContent = `방 코드: ${roomCode}`;
-  
-  // 입장 즉시 기존 유저에게 상자 상태 동기화 요청
   sendPacket({ type: 'SYNC_REQ' });
 }
 
 function sendPacket(data) {
   if (!isConnected || !client || !currentTopic) return;
-  data.sender = myId;
+  data.sender = mySessionId;
   client.publish(currentTopic, JSON.stringify(data), { qos: 0 });
 }
 
 initNetwork();
 
 /** =================================================================
- *  2. 플레이어 세이브 데이터 (브라우저 로컬 스토리지 영구 저장)
- * ================================================================= */
-let saveData = JSON.parse(localStorage.getItem('zerohour_save_v2')) || {
-  name: '요원_' + Math.floor(100 + Math.random() * 900),
-  room: 'CLASS-1',
-  gold: 100,
-  upg: { speed: 1, bag: 1, hack: 1 }
-};
-
-function saveProgress() {
-  localStorage.setItem('zerohour_save_v2', JSON.stringify(saveData));
-  updateLobbyUI();
-}
-
-function getStats() {
-  return {
-    speed: 200 + (saveData.upg.speed - 1) * 35,
-    bagCap: 2 + saveData.upg.bag,
-    hackTime: Math.max(0.3, 1.3 - (saveData.upg.hack - 1) * 0.2)
-  };
-}
-
-function getUpgradeCost(type) {
-  const lvl = saveData.upg[type];
-  const base = type === 'speed' ? 100 : type === 'bag' ? 150 : 120;
-  return Math.floor(base * Math.pow(1.5, lvl - 1));
-}
-
-function buyUpgrade(type) {
-  const cost = getUpgradeCost(type);
-  if (saveData.gold >= cost && saveData.upg[type] < 6) {
-    saveData.gold -= cost;
-    saveData.upg[type]++;
-    saveProgress();
-  }
-}
-
-function updateLobbyUI() {
-  document.getElementById('input-name').value = saveData.name;
-  document.getElementById('input-room').value = saveData.room || 'CLASS-1';
-  document.getElementById('ui-gold').textContent = saveData.gold;
-  const stats = getStats();
-
-  ['speed', 'bag', 'hack'].forEach(type => {
-    const lvl = saveData.upg[type];
-    const cost = getUpgradeCost(type);
-    document.getElementById(`lvl-${type}`).textContent = lvl;
-    const btn = document.getElementById(`btn-upg-${type}`);
-    if (lvl >= 6) {
-      btn.textContent = 'MAX';
-      btn.disabled = true;
-    } else {
-      btn.textContent = `${cost} G`;
-      btn.disabled = saveData.gold < cost;
-    }
-  });
-
-  document.getElementById('val-speed').textContent = stats.speed;
-  document.getElementById('val-bag').textContent = stats.bagCap;
-  document.getElementById('val-hack').textContent = stats.hackTime.toFixed(1);
-}
-
-document.getElementById('input-name').addEventListener('change', (e) => {
-  saveData.name = e.target.value.trim() || '무명요원';
-  saveProgress();
-});
-document.getElementById('input-room').addEventListener('change', (e) => {
-  saveData.room = e.target.value.trim().toUpperCase() || 'CLASS-1';
-  saveProgress();
-});
-
-updateLobbyUI();
-
-/** =================================================================
- *  3. 인게임 엔진 & 상태 동기화 처리
+ *  4. 2D 탑뷰 게임 엔진 (60FPS 최적화)
  * ================================================================= */
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -321,7 +459,7 @@ let syncTimer = 0;
 let matchTime = 180;
 
 let player = { x: 160, y: 160, r: 16, bag: [], hackProgress: 0, extractProgress: 0 };
-let otherPlayers = {}; // { id: { name, x, y, color, bagValue, lastSeen } }
+let otherPlayers = {};
 let chests = [];
 
 const walls = [
@@ -364,7 +502,6 @@ function generateChests() {
   });
 }
 
-// 네트워크 패킷 수신 처리
 function handleNetworkPacket(pkt) {
   if (!gameRunning) return;
 
@@ -380,28 +517,20 @@ function handleNetworkPacket(pkt) {
   } else if (pkt.type === 'CHEST_OPEN') {
     const target = chests.find(c => c.id === pkt.chestId);
     if (target) target.open = true;
-    // 모든 상자가 열렸으면 전체 리스폰
     if (chests.every(c => c.open)) {
       chests = generateChests();
       sendPacket({ type: 'CHEST_STATE', chests });
     }
   } else if (pkt.type === 'SYNC_REQ') {
-    // 새로 들어온 유저에게 현재 상자 상태 공유
     sendPacket({ type: 'CHEST_STATE', chests });
   } else if (pkt.type === 'CHEST_STATE') {
-    if (Array.isArray(pkt.chests) && pkt.chests.length > 0) {
-      chests = pkt.chests;
-    }
+    if (Array.isArray(pkt.chests) && pkt.chests.length > 0) chests = pkt.chests;
   } else if (pkt.type === 'LEAVE') {
     delete otherPlayers[pkt.sender];
   }
 }
 
 function startGame() {
-  saveData.name = document.getElementById('input-name').value.trim() || saveData.name;
-  saveData.room = document.getElementById('input-room').value.trim().toUpperCase() || 'CLASS-1';
-  saveProgress();
-
   document.getElementById('lobby-screen').classList.add('hidden');
   document.getElementById('game-screen').classList.remove('hidden');
   document.getElementById('result-modal').classList.add('hidden');
@@ -417,7 +546,7 @@ function startGame() {
   requestAnimationFrame(gameLoop);
 }
 
-function endGame(success, reason) {
+async function endGame(success, reason) {
   gameRunning = false;
   sendPacket({ type: 'LEAVE' });
 
@@ -426,15 +555,15 @@ function endGame(success, reason) {
   const descEl = document.getElementById('result-desc');
 
   if (success) {
-    saveData.gold += totalEarned;
-    saveProgress();
+    currentUser.gold += totalEarned;
     titleEl.textContent = '🎉 탈출 성공!';
     titleEl.style.color = '#34d399';
-    descEl.textContent = `전리품 ${player.bag.length}개를 암시장에 팔아 +${totalEarned} G를 획득했습니다!`;
+    descEl.textContent = `전리품 ${player.bag.length}개를 판매하여 +${totalEarned} G를 클라우드에 저장했습니다!`;
+    await syncCloudSave();
   } else {
     titleEl.textContent = '💀 작전 실패';
     titleEl.style.color = '#f87171';
-    descEl.textContent = `${reason} 가방에 있던 ${totalEarned} G 상당의 전리품을 모두 잃었습니다.`;
+    descEl.textContent = `${reason} 가방에 있던 ${totalEarned} G 상당의 전리품을 잃었습니다.`;
   }
 
   document.getElementById('result-modal').classList.remove('hidden');
@@ -450,9 +579,6 @@ window.addEventListener('beforeunload', () => {
   if (gameRunning) sendPacket({ type: 'LEAVE' });
 });
 
-/** =================================================================
- *  4. 업데이트 및 60FPS 렌더링 루프
- * ================================================================= */
 function gameLoop(now) {
   if (!gameRunning) return;
   const dt = Math.min((now - lastTime) / 1000, 0.05);
@@ -468,11 +594,8 @@ function update(dt, now) {
   const stats = getStats();
 
   matchTime -= dt;
-  if (matchTime <= 0) {
-    return endGame(false, '제한 시간이 초과되었습니다.');
-  }
+  if (matchTime <= 0) return endGame(false, '제한 시간이 초과되었습니다.');
 
-  // 1. 이동 처리
   let dx = 0, dy = 0;
   if (keys['KeyW'] || keys['ArrowUp']) dy -= 1;
   if (keys['KeyS'] || keys['ArrowDown']) dy += 1;
@@ -489,7 +612,6 @@ function update(dt, now) {
     if (!checkWallCollision(player.x, nextY, player.r)) player.y = nextY;
   }
 
-  // 2. 상자 파밍
   let nearChest = null;
   if (player.bag.length < stats.bagCap) {
     for (const c of chests) {
@@ -510,7 +632,6 @@ function update(dt, now) {
                    : { name: '고철 뭉치', value: 50 };
       player.bag.push(reward);
 
-      // 상자 열림 이벤트 브로드캐스트
       sendPacket({ type: 'CHEST_OPEN', chestId: nearChest.id });
 
       if (chests.every(c => c.open)) {
@@ -522,20 +643,16 @@ function update(dt, now) {
     player.hackProgress = 0;
   }
 
-  // 3. 탈출구 판정
   const inExtract = extractZones.some(z =>
     player.x > z.x && player.x < z.x + z.w && player.y > z.y && player.y < z.y + z.h
   );
   if (inExtract) {
     player.extractProgress += dt / 3.0;
-    if (player.extractProgress >= 1) {
-      return endGame(true);
-    }
+    if (player.extractProgress >= 1) return endGame(true);
   } else {
     player.extractProgress = 0;
   }
 
-  // 4. 경비 드론 순찰
   for (const d of drones) {
     d.x += d.vx * dt;
     d.y += d.vy * dt;
@@ -547,14 +664,13 @@ function update(dt, now) {
     }
   }
 
-  // 5. 위치 전송 (초당 12회) & 3초 이상 응답 없는 유령 유저 정리
   syncTimer += dt;
   if (syncTimer >= 0.08) {
     syncTimer = 0;
     const bagValue = player.bag.reduce((s, i) => s + i.value, 0);
     sendPacket({
       type: 'MOVE',
-      name: saveData.name,
+      name: currentUser.username,
       x: Math.round(player.x),
       y: Math.round(player.y),
       color: myColor,
@@ -566,7 +682,6 @@ function update(dt, now) {
     }
   }
 
-  // HUD 업데이트
   document.getElementById('hud-bag').textContent = `${player.bag.length} / ${stats.bagCap}`;
   document.getElementById('hud-value').textContent = `${player.bag.reduce((s, i) => s + i.value, 0)} G`;
   document.getElementById('hud-time').textContent = Math.ceil(matchTime);
@@ -588,7 +703,6 @@ function render() {
   ctx.save();
   ctx.translate(-camX, -camY);
 
-  // 배경 그리드
   ctx.strokeStyle = '#1e293b';
   ctx.lineWidth = 1;
   for (let x = 0; x <= MAP_W; x += 80) {
@@ -598,12 +712,10 @@ function render() {
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(MAP_W, y); ctx.stroke();
   }
 
-  // 외곽선
   ctx.strokeStyle = '#475569';
   ctx.lineWidth = 6;
   ctx.strokeRect(0, 0, MAP_W, MAP_H);
 
-  // 탈출 구역
   for (const z of extractZones) {
     ctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
     ctx.fillRect(z.x, z.y, z.w, z.h);
@@ -616,13 +728,11 @@ function render() {
     ctx.fillText('EXIT (탈출구)', z.x + z.w / 2, z.y + z.h / 2 + 4);
   }
 
-  // 벽
   ctx.fillStyle = '#334155';
   for (const w of walls) {
     ctx.fillRect(w.x, w.y, w.w, w.h);
   }
 
-  // 파밍 상자 (주황:일반, 보라:희귀, 노랑:전설)
   for (const c of chests) {
     if (c.open) continue;
     ctx.fillStyle = c.tier === 3 ? '#facc15' : c.tier === 2 ? '#a855f7' : '#fb923c';
@@ -632,7 +742,6 @@ function render() {
     ctx.strokeRect(c.x - 14, c.y - 14, 28, 28);
   }
 
-  // 다른 플레이어
   for (const p of Object.values(otherPlayers)) {
     ctx.beginPath();
     ctx.arc(p.x, p.y, 16, 0, Math.PI * 2);
@@ -644,7 +753,6 @@ function render() {
     ctx.fillText(`${p.name} (${p.bagValue || 0}G)`, p.x, p.y - 24);
   }
 
-  // 내 플레이어
   ctx.beginPath();
   ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2);
   ctx.fillStyle = '#38bdf8';
@@ -656,9 +764,8 @@ function render() {
   ctx.fillStyle = '#38bdf8';
   ctx.font = 'bold 12px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(saveData.name, player.x, player.y - 24);
+  ctx.fillText(currentUser.username, player.x, player.y - 24);
 
-  // 경비 드론
   for (const d of drones) {
     ctx.beginPath();
     ctx.arc(d.x, d.y, d.r + 12, 0, Math.PI * 2);
@@ -671,7 +778,6 @@ function render() {
     ctx.fill();
   }
 
-  // 진행 바
   if (player.hackProgress > 0 || player.extractProgress > 0) {
     const prog = Math.max(player.hackProgress, player.extractProgress);
     const label = player.hackProgress > 0 ? '해킹 중...' : '탈출 중...';
