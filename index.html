@@ -3,123 +3,136 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ESCAPE FROM DUCKOV : 멀티 파밍 탈출</title>
+<title>ESCAPE FROM DUCKOV II : ZERO SECTOR</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', -apple-system, sans-serif; user-select: none; }
-  body { background: #090d16; color: #f8fafc; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif; user-select: none; }
+  body { background: #06090e; color: #e2e8f0; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; }
   
-  .screen { width: 1060px; height: 680px; background: #1e293b; border: 2px solid #334155; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.75); position: relative; overflow: hidden; }
+  .screen { width: 1100px; height: 700px; background: #11161f; border: 2px solid #283242; border-radius: 10px; box-shadow: 0 25px 60px rgba(0,0,0,0.85); position: relative; overflow: hidden; }
   .hidden { display: none !important; }
 
-  /* 로그인 & 커스터마이징 오버레이 */
-  #auth-overlay { position: absolute; inset: 0; background: rgba(9, 13, 22, 0.95); z-index: 30; display: flex; justify-content: center; align-items: center; }
-  .auth-card { width: 680px; background: #1e293b; border: 1px solid #475569; border-radius: 12px; padding: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; box-shadow: 0 15px 35px rgba(0,0,0,0.6); }
+  /* 로그인 & 커스터마이징 */
+  #auth-overlay { position: absolute; inset: 0; background: rgba(6, 9, 14, 0.96); z-index: 30; display: flex; justify-content: center; align-items: center; }
+  .auth-card { width: 700px; background: #161d29; border: 1px solid #334155; border-radius: 10px; padding: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; box-shadow: 0 15px 40px rgba(0,0,0,0.7); }
   .auth-left, .auth-right { display: flex; flex-direction: column; gap: 12px; }
-  .auth-card h2 { font-size: 20px; color: #facc15; }
+  .auth-card h2 { font-size: 20px; color: #f59e0b; letter-spacing: 0.5px; }
   .auth-card p { font-size: 12px; color: #94a3b8; line-height: 1.5; }
   .auth-msg { font-size: 12px; min-height: 18px; color: #fbbf24; }
-  .preview-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px; gap: 10px; }
+  .preview-box { background: #0b0f17; border: 1px solid #283242; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px; gap: 8px; }
   .color-row { display: flex; gap: 6px; flex-wrap: wrap; }
-  .swatch { width: 24px; height: 24px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
+  .swatch { width: 24px; height: 24px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: 0.1s; }
   .swatch.active { border-color: #fff; transform: scale(1.15); }
-  select { width: 100%; padding: 8px; border-radius: 6px; background: #0f172a; color: #fff; border: 1px solid #475569; font-size: 13px; }
+  select { width: 100%; padding: 8px; border-radius: 6px; background: #0b0f17; color: #fff; border: 1px solid #334155; font-size: 13px; }
 
-  /* 로비 화면 */
-  #lobby-screen { height: 100%; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; }
-  .lobby-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 12px; }
-  .title { font-size: 24px; font-weight: 900; color: #facc15; letter-spacing: -0.5px; }
+  /* 로비 화면 (덕코프 전술 은신처 UI) */
+  #lobby-screen { height: 100%; padding: 22px 26px; display: flex; flex-direction: column; justify-content: space-between; background: radial-gradient(circle at top right, #1b2434 0%, #0d121a 70%); }
+  .lobby-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #283242; padding-bottom: 12px; }
+  .title { font-size: 24px; font-weight: 900; color: #f59e0b; letter-spacing: 0.5px; }
   .subtitle { font-size: 12px; color: #94a3b8; margin-top: 3px; }
   .header-right { display: flex; align-items: center; gap: 10px; }
-  .money-box { background: #0f172a; padding: 8px 16px; border-radius: 8px; border: 1px solid #eab308; font-size: 18px; font-weight: 800; color: #facc15; }
-  .btn-logout { background: #334155; color: #cbd5e1; padding: 9px 12px; font-size: 12px; }
+  .money-box { background: #0b0f17; padding: 8px 16px; border-radius: 6px; border: 1px solid #d97706; font-size: 18px; font-weight: 800; color: #fbbf24; }
+  .btn-logout { background: #283242; color: #cbd5e1; padding: 9px 12px; font-size: 12px; }
 
-  .lobby-body { display: grid; grid-template-columns: 1fr 1.25fr 0.95fr; gap: 18px; margin: 14px 0; flex: 1; }
-  .panel { background: #0f172a; border-radius: 10px; padding: 16px; border: 1px solid #334155; display: flex; flex-direction: column; gap: 10px; }
-  .panel h3 { font-size: 15px; color: #e2e8f0; border-bottom: 1px solid #1e293b; padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .lobby-body { display: grid; grid-template-columns: 0.9fr 1.55fr 0.85fr; gap: 16px; margin: 14px 0; flex: 1; min-height: 0; }
+  .panel { background: rgba(11, 15, 23, 0.85); border-radius: 8px; padding: 14px; border: 1px solid #283242; display: flex; flex-direction: column; gap: 9px; overflow: hidden; }
+  .panel h3 { font-size: 14px; color: #f8fafc; border-bottom: 1px solid #1e293b; padding-bottom: 7px; display: flex; justify-content: space-between; align-items: center; text-transform: uppercase; letter-spacing: 0.5px; }
 
   label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 3px; }
-  input[type="text"], input[type="password"] { width: 100%; padding: 9px 11px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 13px; outline: none; }
-  input:focus { border-color: #facc15; }
+  input[type="text"], input[type="password"] { width: 100%; padding: 9px 11px; border-radius: 5px; border: 1px solid #334155; background: #0b0f17; color: #fff; font-size: 13px; outline: none; }
+  input:focus { border-color: #f59e0b; }
 
-  .upgrade-item { display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 10px; border-radius: 8px; }
-  .upg-name { font-weight: 700; font-size: 13px; color: #f1f5f9; }
-  .upg-desc { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+  .upg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; overflow-y: auto; padding-right: 2px; }
+  .upgrade-item { display: flex; flex-direction: column; justify-content: space-between; background: #161d29; padding: 9px 10px; border-radius: 6px; border: 1px solid #283242; gap: 6px; }
+  .upg-top { display: flex; justify-content: space-between; align-items: center; }
+  .upg-name { font-weight: 700; font-size: 12px; color: #f1f5f9; }
+  .upg-lvl { font-size: 11px; color: #f59e0b; font-weight: 800; }
+  .upg-desc { font-size: 11px; color: #94a3b8; line-height: 1.35; }
   
-  button { cursor: pointer; border: none; border-radius: 6px; font-weight: 700; transition: 0.15s; }
-  .btn-primary { width: 100%; padding: 11px; background: #facc15; color: #0f172a; font-size: 14px; font-weight: 800; }
-  .btn-primary:hover:not(:disabled) { background: #fde047; }
-  .btn-upg { background: #3b82f6; color: white; padding: 7px 12px; font-size: 12px; }
-  .btn-upg:disabled { background: #334155; color: #64748b; cursor: not-allowed; }
-  .btn-start { width: 100%; padding: 14px; font-size: 17px; background: #10b981; color: #052e16; font-weight: 900; }
+  button { cursor: pointer; border: none; border-radius: 5px; font-weight: 700; transition: 0.15s; }
+  .btn-primary { width: 100%; padding: 11px; background: #f59e0b; color: #090d16; font-size: 14px; font-weight: 900; }
+  .btn-primary:hover:not(:disabled) { background: #fbbf24; }
+  .btn-upg { width: 100%; background: #2563eb; color: white; padding: 6px 10px; font-size: 11px; }
+  .btn-upg:hover:not(:disabled) { background: #3b82f6; }
+  .btn-upg:disabled { background: #1e293b; color: #475569; cursor: not-allowed; }
+  .btn-start { width: 100%; padding: 14px; font-size: 16px; background: #10b981; color: #042f2e; font-weight: 900; letter-spacing: 0.5px; }
   .btn-start:hover { background: #34d399; }
 
-  .rank-list { display: flex; flex-direction: column; gap: 7px; }
-  .rank-row { display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 8px 11px; border-radius: 6px; font-size: 13px; }
-  .rank-1 { border-left: 3px solid #facc15; }
-  .rank-2 { border-left: 3px solid #cbd5e1; }
-  .rank-3 { border-left: 3px solid #d97706; }
+  .rank-list { display: flex; flex-direction: column; gap: 6px; }
+  .rank-row { display: flex; justify-content: space-between; align-items: center; background: #161d29; padding: 8px 10px; border-radius: 5px; font-size: 12px; border: 1px solid #283242; }
+  .rank-1 { border-left: 3px solid #f59e0b; }
+  .rank-2 { border-left: 3px solid #94a3b8; }
+  .rank-3 { border-left: 3px solid #b45309; }
 
   .badges { display: flex; gap: 6px; margin-top: 4px; }
-  .status-badge { font-size: 11px; padding: 3px 9px; border-radius: 20px; }
-  .online { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981; }
-  .offline { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; }
+  .status-badge { font-size: 11px; padding: 2px 8px; border-radius: 4px; }
+  .online { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid #059669; }
+  .offline { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid #d97706; }
 
-  /* 인게임 HUD & 모달 */
+  /* 인게임 HUD & 5단계 희귀도 스타일 */
   #game-screen { position: relative; height: 100%; }
-  canvas { display: block; background: #14532d; cursor: crosshair; }
+  canvas { display: block; background: #0b0e14; cursor: crosshair; }
   .hud-top { position: absolute; top: 12px; left: 14px; right: 14px; display: flex; justify-content: space-between; pointer-events: none; }
-  .hud-pill { background: rgba(15, 23, 42, 0.88); border: 1px solid #334155; padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; display: flex; gap: 14px; align-items: center; }
+  .hud-pill { background: rgba(11, 15, 23, 0.9); border: 1px solid #283242; padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 700; display: flex; gap: 14px; align-items: center; }
   .hud-bottom { position: absolute; bottom: 12px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
-  .controls-hint { background: rgba(15, 23, 42, 0.82); padding: 6px 12px; border-radius: 6px; font-size: 11px; color: #cbd5e1; }
+  .controls-hint { background: rgba(11, 15, 23, 0.88); border: 1px solid #283242; padding: 6px 12px; border-radius: 5px; font-size: 11px; color: #cbd5e1; }
 
-  /* 상자 루팅 / 인벤토리(B) 팝업 */
-  .overlay-modal { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(15, 23, 42, 0.96); border: 2px solid #475569; border-radius: 12px; padding: 20px; z-index: 15; min-width: 440px; box-shadow: 0 20px 50px rgba(0,0,0,0.85); }
-  .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 10px; margin-bottom: 12px; }
-  .item-grid { display: flex; flex-direction: column; gap: 8px; max-height: 280px; overflow-y: auto; }
-  .item-card { display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 9px 12px; border-radius: 7px; border-left: 4px solid #94a3b8; }
-  .rarity-common { border-left-color: #94a3b8; }
-  .rarity-rare { border-left-color: #38bdf8; }
-  .rarity-epic { border-left-color: #c084fc; }
-  .rarity-legend { border-left-color: #facc15; }
-  .btn-sm { padding: 5px 10px; font-size: 11px; border-radius: 5px; margin-left: 4px; }
-  .btn-take { background: #10b981; color: #052e16; }
-  .btn-equip { background: #38bdf8; color: #0f172a; }
-  .btn-drop { background: #ef4444; color: #fff; }
-  .equip-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: #0b1120; padding: 10px; border-radius: 8px; margin-bottom: 12px; font-size: 12px; }
+  .overlay-modal { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(15, 20, 29, 0.97); border: 2px solid #334155; border-radius: 10px; padding: 18px; z-index: 15; min-width: 460px; box-shadow: 0 20px 50px rgba(0,0,0,0.9); }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #283242; padding-bottom: 10px; margin-bottom: 12px; }
+  .item-grid { display: flex; flex-direction: column; gap: 7px; max-height: 290px; overflow-y: auto; }
+  .item-card { display: flex; justify-content: space-between; align-items: center; background: #161d29; padding: 8px 12px; border-radius: 6px; border-left: 4px solid #94a3b8; }
+  
+  /* 5단계 희귀도 테두리 및 텍스트 */
+  .rarity-common    { border-left-color: #94a3b8; }
+  .rarity-superrare { border-left-color: #38bdf8; }
+  .rarity-epic      { border-left-color: #a855f7; }
+  .rarity-mythic    { border-left-color: #ef4444; }
+  .rarity-legendary { border-left-color: #f59e0b; background: rgba(245, 158, 11, 0.08); }
 
-  #result-modal { position: absolute; inset: 0; background: rgba(9, 13, 22, 0.9); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; z-index: 25; }
+  .tag-common    { color: #94a3b8; }
+  .tag-superrare { color: #38bdf8; }
+  .tag-epic      { color: #c084fc; }
+  .tag-mythic    { color: #f87171; }
+  .tag-legendary { color: #fbbf24; }
+
+  .btn-sm { padding: 5px 10px; font-size: 11px; border-radius: 4px; margin-left: 4px; }
+  .btn-take { background: #10b981; color: #042f2e; }
+  .btn-equip { background: #38bdf8; color: #090d16; }
+  .btn-drop { background: #dc2626; color: #fff; }
+  .equip-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: #090d16; border: 1px solid #283242; padding: 9px; border-radius: 6px; margin-bottom: 10px; font-size: 12px; }
+
+  #result-modal { position: absolute; inset: 0; background: rgba(6, 9, 14, 0.92); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; z-index: 25; }
   #result-title { font-size: 32px; font-weight: 900; }
-  .btn-lobby { padding: 12px 28px; font-size: 15px; background: #facc15; color: #0f172a; }
+  .btn-lobby { padding: 12px 28px; font-size: 15px; background: #f59e0b; color: #090d16; }
 </style>
 </head>
 <body>
 
 <div class="screen">
-  <!-- 0. 로그인 및 오리 커스터마이징 창 -->
+  <!-- 0. 로그인 및 오리 커스터마이징 -->
   <div id="auth-overlay">
     <div class="auth-card">
       <div class="auth-left">
-        <h2>🦆 DUCKOV 용병 등록</h2>
-        <p>기존 계정은 닉네임과 비밀번호만 입력하면 저장된 오리가 로드됩니다.<br>신규 닉네임은 오른쪽에서 커스터마이징 후 즉시 생성됩니다.</p>
+        <h2>🦆 DUCKOV II : 용병 등록</h2>
+        <p>기존 요원은 닉네임과 비밀번호만 입력하면 저장된 오리가 로드됩니다.<br>신규 요원은 오른쪽에서 오리 외형을 커스터마이징한 뒤 출격하세요.</p>
         <div>
           <label>코드네임 (닉네임)</label>
-          <input type="text" id="login-name" maxlength="12" placeholder="예: 덕코프요원">
+          <input type="text" id="login-name" maxlength="12" placeholder="예: 덕코프베테랑">
         </div>
         <div>
           <label>비밀번호</label>
           <input type="password" id="login-pin" maxlength="16" placeholder="비밀번호 입력">
         </div>
         <div class="auth-msg" id="auth-msg"></div>
-        <button class="btn-primary" id="btn-login" style="margin-top:auto;" onclick="handleLogin()">출격 준비 (접속 / 신규가입)</button>
+        <button class="btn-primary" id="btn-login" style="margin-top:auto;" onclick="handleLogin()">은신처 입장 (접속 / 신규가입)</button>
       </div>
 
       <div class="auth-right">
         <div class="preview-box">
-          <canvas id="duckPreview" width="130" height="130"></canvas>
-          <span style="font-size:11px; color:#94a3b8;">신규 오리 외형 커스터마이징</span>
+          <canvas id="duckPreview" width="140" height="140"></canvas>
+          <span style="font-size:11px; color:#94a3b8;">덕코프 전술 오리 커스터마이징</span>
         </div>
         <div>
-          <label>깃털 색상</label>
+          <label>깃털 위장색</label>
           <div class="color-row" id="body-colors"></div>
         </div>
         <div>
@@ -127,28 +140,28 @@
           <div class="color-row" id="beak-colors"></div>
         </div>
         <div>
-          <label>전술 모자 / 헬멧</label>
+          <label>전술 헤드기어</label>
           <select id="hat-select" onchange="customSkin.hat = this.value; drawPreview();">
-            <option value="none">모자 없음 (맨머리 오리)</option>
-            <option value="helmet">전술 방탄 헬멧</option>
-            <option value="beret">특수부대 빨간 베레모</option>
-            <option value="headset">전술 통신 헤드셋</option>
-            <option value="pirate">해적 선장 모자</option>
+            <option value="none">기본 전술 오리 (모자 없음)</option>
+            <option value="helmet">6B47 방탄 헬멧</option>
+            <option value="beret">특수작전 붉은 베레모</option>
+            <option value="headset">컴택 전술 헤드셋</option>
+            <option value="pirate">흑수염 해적 선장모</option>
           </select>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 1. 로비 화면 -->
+  <!-- 1. 로비 화면 (은신처) -->
   <div id="lobby-screen">
     <div class="lobby-header">
       <div>
-        <div class="title">ESCAPE FROM DUCKOV : 덕코프 탈출전</div>
-        <div class="subtitle">환영합니다, <b id="ui-username" style="color:#facc15;">요원</b>님! 파밍·PvP·좀비를 뚫고 탈출하세요.</div>
+        <div class="title">ESCAPE FROM DUCKOV II : ZERO SECTOR</div>
+        <div class="subtitle">작전 요원: <b id="ui-username" style="color:#f59e0b;">요원</b> | 전방 시야를 확보하고 고등급 전리품을 탈출시키세요.</div>
         <div class="badges">
           <span id="net-status" class="status-badge offline">🔄 멀티 서버 연결 중...</span>
-          <span id="db-status" class="status-badge offline">☁️ 클라우드 동기화 확인 중</span>
+          <span id="db-status" class="status-badge offline">☁️ 클라우드 동기화 대기</span>
         </div>
       </div>
       <div class="header-right">
@@ -158,55 +171,71 @@
     </div>
 
     <div class="lobby-body">
-      <!-- 좌측: 출격 설정 -->
+      <!-- 좌측: 작전 투입 -->
       <div class="panel">
         <h3>📡 작전 구역 투입</h3>
         <div>
-          <label>방 코드 (친구와 동일하게 입력)</label>
-          <input type="text" id="input-room" maxlength="12" value="DUCK-1" style="background:#1e293b;">
+          <label>작전 채널 (방 코드)</label>
+          <input type="text" id="input-room" maxlength="12" value="DUCK-2">
         </div>
-        <div style="font-size:12px; color:#cbd5e1; line-height:1.6; background:#1e293b; padding:11px; border-radius:8px;">
-          • <b>이동 / 조준:</b> WASD / 마우스 조준 및 좌클릭 공격<br>
-          • <b>상자 해킹:</b> 상자 근처에서 <kbd>E</kbd> 또는 <kbd>Space</kbd> 3초 유지<br>
-          • <b>가방 열기:</b> <kbd>B</kbd>키 (장비 장착·아이템 버리기)<br>
-          • <b>투척물 / 회복:</b> <kbd>G</kbd> 수류탄, <kbd>Q</kbd> 연막탄, <kbd>H</kbd> 회복
+        <div style="font-size:11.5px; color:#cbd5e1; line-height:1.55; background:#161d29; padding:10px; border-radius:6px; border:1px solid #283242;">
+          • <b>전방 시야:</b> 마우스 방향 부채꼴 시야만 밝게 보입니다.<br>
+          • <b>상자 해킹:</b> 상자 근처 <kbd>E</kbd>/<kbd>Space</kbd> 3초 유지<br>
+          • <b>소지품 관리:</b> <kbd>B</kbd>키 (무기·갑바 장착 및 버리기)<br>
+          • <b>전술 행동:</b> <kbd>F</kbd> 줍기, <kbd>G</kbd> 수류탄, <kbd>Q</kbd> 연막, <kbd>H</kbd> 회복
         </div>
         <div style="margin-top:auto;">
-          <button class="btn-start" onclick="startGame()">▶ 레이드 출격하기</button>
+          <button class="btn-start" onclick="startGame()">▶ 레이드 출격 (DEPLOY)</button>
         </div>
       </div>
 
-      <!-- 중앙: 암시장 업그레이드 -->
+      <!-- 중앙: 은신처 영구 업그레이드 (6종 확장) -->
       <div class="panel">
-        <h3>🛠️ 은신처 영구 업그레이드</h3>
-        <div class="upgrade-item">
-          <div>
-            <div class="upg-name">오리 물갈퀴 부츠 (Lv.<span id="lvl-speed">1</span>)</div>
-            <div class="upg-desc">기본 이동 속도가 증가합니다. (<span id="val-speed">210</span>)</div>
+        <h3>🛠️ 은신처 영구 업그레이드 (HIDEOUT)</h3>
+        <div class="upg-grid">
+          <div class="upgrade-item">
+            <div class="upg-top"><span class="upg-name">물갈퀴 전술 부츠</span><span class="upg-lvl">Lv.<span id="lvl-speed">1</span></span></div>
+            <div class="upg-desc">이동 속도 증가 (<span id="val-speed">210</span>)</div>
+            <button class="btn-upg" id="btn-upg-speed" onclick="buyUpgrade('speed')">100 G</button>
           </div>
-          <button class="btn-upg" id="btn-upg-speed" onclick="buyUpgrade('speed')">100 G</button>
-        </div>
-        <div class="upgrade-item">
-          <div>
-            <div class="upg-name">전술 군용 배낭 (Lv.<span id="lvl-bag">1</span>)</div>
-            <div class="upg-desc">소지품 가방 최대 칸 수가 늘어납니다. (<span id="val-bag">6</span>칸)</div>
+
+          <div class="upgrade-item">
+            <div class="upg-top"><span class="upg-name">군용 확장 배낭</span><span class="upg-lvl">Lv.<span id="lvl-bag">1</span></span></div>
+            <div class="upg-desc">가방 용량 확장 (<span id="val-bag">6</span>칸)</div>
+            <button class="btn-upg" id="btn-upg-bag" onclick="buyUpgrade('bag')">150 G</button>
           </div>
-          <button class="btn-upg" id="btn-upg-bag" onclick="buyUpgrade('bag')">150 G</button>
-        </div>
-        <div class="upgrade-item">
-          <div>
-            <div class="upg-name">강화 깃털 체력 훈련 (Lv.<span id="lvl-hp">1</span>)</div>
-            <div class="upg-desc">최대 체력이 증가합니다. (<span id="val-hp">100</span> HP)</div>
+
+          <div class="upgrade-item">
+            <div class="upg-top"><span class="upg-name">강화 깃털 방호훈련</span><span class="upg-lvl">Lv.<span id="lvl-hp">1</span></span></div>
+            <div class="upg-desc">최대 체력 증가 (<span id="val-hp">100</span> HP)</div>
+            <button class="btn-upg" id="btn-upg-hp" onclick="buyUpgrade('hp')">120 G</button>
           </div>
-          <button class="btn-upg" id="btn-upg-hp" onclick="buyUpgrade('hp')">120 G</button>
+
+          <div class="upgrade-item">
+            <div class="upg-top"><span class="upg-name">전술 야간투시경</span><span class="upg-lvl">Lv.<span id="lvl-vision">1</span></span></div>
+            <div class="upg-desc">전방 시야 거리 확장 (<span id="val-vision">520</span>m)</div>
+            <button class="btn-upg" id="btn-upg-vision" onclick="buyUpgrade('vision')">140 G</button>
+          </div>
+
+          <div class="upgrade-item">
+            <div class="upg-top"><span class="upg-name">고속 해킹 키트</span><span class="upg-lvl">Lv.<span id="lvl-hack">1</span></span></div>
+            <div class="upg-desc">상자 해킹 시간 단축 (<span id="val-hack">3.0</span>초)</div>
+            <button class="btn-upg" id="btn-upg-hack" onclick="buyUpgrade('hack')">130 G</button>
+          </div>
+
+          <div class="upgrade-item">
+            <div class="upg-top"><span class="upg-name">정밀 사격 교범</span><span class="upg-lvl">Lv.<span id="lvl-dmg">1</span></span></div>
+            <div class="upg-desc">총기·근접 공격력 증폭 (+<span id="val-dmg">0</span>%)</div>
+            <button class="btn-upg" id="btn-upg-dmg" onclick="buyUpgrade('dmg')">180 G</button>
+          </div>
         </div>
       </div>
 
-      <!-- 우측: 실시간 랭킹 보드 -->
+      <!-- 우측: 실시간 부호 랭킹 -->
       <div class="panel">
-        <h3>🏆 부호 랭킹 TOP 5 <button class="btn-sm" style="background:#334155; color:#fff;" onclick="loadLeaderboard()">새로고침</button></h3>
+        <h3>🏆 랭킹 TOP 5 <button class="btn-sm" style="background:#283242; color:#fff;" onclick="loadLeaderboard()">갱신</button></h3>
         <div class="rank-list" id="rank-list">
-          <div style="font-size:12px; color:#64748b; text-align:center; padding:20px;">랭킹 불러오는 중...</div>
+          <div style="font-size:12px; color:#64748b; text-align:center; padding:20px;">데이터 수신 중...</div>
         </div>
       </div>
     </div>
@@ -214,13 +243,13 @@
 
   <!-- 2. 인게임 화면 -->
   <div id="game-screen" class="hidden">
-    <canvas id="gameCanvas" width="1060" height="680"></canvas>
+    <canvas id="gameCanvas" width="1100" height="700"></canvas>
     
     <div class="hud-top">
       <div class="hud-pill">
-        <span>❤️ HP: <b id="hud-hp" style="color:#f87171;">100/100</b></span>
-        <span>🛡️ 방어력: <b id="hud-armor" style="color:#38bdf8;">0%</b></span>
-        <span>🔫 무기: <b id="hud-weapon" style="color:#facc15;">기본 부리/권총</b></span>
+        <span>❤️ <b id="hud-hp" style="color:#f87171;">100/100</b></span>
+        <span>🛡️ <b id="hud-armor" style="color:#38bdf8;">0%</b></span>
+        <span>🔫 <b id="hud-weapon" style="color:#fbbf24;">PM 권총</b></span>
       </div>
       <div class="hud-pill">
         <span>🎒 가방(<kbd>B</kbd>): <b id="hud-bag" style="color:#34d399;">0/6</b></span>
@@ -230,14 +259,14 @@
     </div>
 
     <div class="hud-bottom">
-      <div class="controls-hint">WASD 이동 | 좌클릭 사격 | E/Space(3초) 상자열기 | F 바닥템 줍기 | B 인벤토리 | G 수류탄 | Q 연막탄 | H 회복</div>
-      <div class="controls-hint" id="hud-zone-name">구역: 평원</div>
+      <div class="controls-hint">WASD 이동 | 좌클릭 사격 | E/Space 상자열기 | F 줍기 | B 인벤토리 | G 수류탄 | Q 연막탄 | H 회복</div>
+      <div class="controls-hint" id="hud-zone-name">구역: 외곽 지대</div>
     </div>
 
     <!-- 상자 루팅 선택 팝업 -->
     <div id="loot-modal" class="overlay-modal hidden">
       <div class="modal-header">
-        <b style="color:#facc15; font-size:16px;" id="loot-title">📦 보급 상자 내부</b>
+        <b style="color:#fbbf24; font-size:15px;" id="loot-title">📦 보급 상자 내부</b>
         <button class="btn-sm btn-drop" onclick="closeModals()">닫기 (ESC)</button>
       </div>
       <div class="item-grid" id="loot-items-list"></div>
@@ -246,11 +275,11 @@
     <!-- 인벤토리(B) 관리 팝업 -->
     <div id="inv-modal" class="overlay-modal hidden">
       <div class="modal-header">
-        <b style="color:#38bdf8; font-size:16px;">🎒 내 소지품 및 장착 장비 (<span id="inv-cap-label">0/6</span>)</b>
+        <b style="color:#38bdf8; font-size:15px;">🎒 소지품 및 장착 장비 (<span id="inv-cap-label">0/6</span>)</b>
         <button class="btn-sm btn-drop" onclick="closeModals()">닫기 (B)</button>
       </div>
       <div class="equip-bar">
-        <div>🔫 무기: <b id="eq-weapon" style="color:#facc15;">녹슨 권총</b></div>
+        <div>🔫 무기: <b id="eq-weapon" style="color:#fbbf24;">PM 권총</b></div>
         <div>🪖 투구: <b id="eq-helmet" style="color:#38bdf8;">없음</b></div>
         <div>🦺 갑바: <b id="eq-armor" style="color:#34d399;">없음</b></div>
       </div>
@@ -261,7 +290,7 @@
     <div id="result-modal" class="hidden">
       <div id="result-title">탈출 성공!</div>
       <div id="result-desc" style="color:#cbd5e1; font-size:15px;">전리품을 정산했습니다.</div>
-      <button class="btn-lobby" onclick="returnToLobby()">은신처(로비)로 복귀</button>
+      <button class="btn-lobby" onclick="returnToLobby()">은신처로 복귀</button>
     </div>
   </div>
 </div>
@@ -271,17 +300,16 @@
 
 <script>
 /** =================================================================
- *  1. SUPABASE 설정 (입력하신 프로젝트 값 적용)
+ *  1. SUPABASE 클라우드 연동
  * ================================================================= */
 const SUPABASE_URL = 'https://ftkrqkquupsdnlmccpgn.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ0a3Jxa3F1dXBzZG5sbWNjcGduIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNTYzMDAsImV4cCI6MjExMTYzMjMwMH0.bz_GFKmQr4EGv1wcGe0QJWTQ3gON8izW9d6B9c924fs';
-
 const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 /** =================================================================
- *  2. 덕코프 오리 커스터마이징 & 렌더링 엔진
+ *  2. 덕코프 오리지널 캐릭터 렌더링 (오리 용병 & 좀비 오리)
  * ================================================================= */
-const BODY_PALETTE = ['#facc15', '#ffffff', '#94a3b8', '#78350f', '#38bdf8', '#f472b6', '#4ade80'];
+const BODY_PALETTE = ['#facc15', '#f8fafc', '#94a3b8', '#78350f', '#38bdf8', '#4ade80', '#f472b6'];
 const BEAK_PALETTE = ['#f97316', '#eab308', '#ef4444', '#1e293b'];
 let customSkin = { body: '#facc15', beak: '#f97316', hat: 'none' };
 
@@ -316,90 +344,169 @@ function initCustomizer() {
   drawPreview();
 }
 
-// 탑뷰 덕코프 오리 그리기 공용 함수
-function drawDuckCharacter(ctx, x, y, angle, skin, isZombie = false, weaponType = 'pistol', armorLevel = 0) {
+function drawDuckCharacter(ctx, x, y, angle, skin, isZombie = false, weaponType = 'pistol', armorLevel = 0, muzzleFlash = false) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
 
-  // 오리 몸통 (타원형)
+  // 1. 발자국/그림자 오라
   ctx.beginPath();
-  ctx.ellipse(-2, 0, 18, 15, 0, 0, Math.PI * 2);
+  ctx.arc(0, 0, 21, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+  ctx.fill();
+
+  // 2. 전술 백팩 (등 뒤)
+  if (!isZombie) {
+    ctx.fillStyle = '#334155';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-21, -10, 9, 20, 3);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // 3. 오리 몸통
+  ctx.beginPath();
+  ctx.ellipse(-1, 0, 17, 15, 0, 0, Math.PI * 2);
   ctx.fillStyle = isZombie ? '#4d7c0f' : (skin?.body || '#facc15');
   ctx.fill();
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 2.2;
   ctx.strokeStyle = isZombie ? '#1a2e05' : '#0f172a';
   ctx.stroke();
 
-  // 방탄 갑바 착용 시 조끼 표시
+  // 4. 방탄 갑바 표현
   if (armorLevel > 0) {
     ctx.beginPath();
-    ctx.ellipse(-3, 0, 13, 13, 0, 0, Math.PI * 2);
-    ctx.fillStyle = armorLevel === 2 ? 'rgba(56, 189, 248, 0.55)' : 'rgba(148, 163, 184, 0.55)';
+    ctx.ellipse(-2, 0, 13, 13, 0, 0, Math.PI * 2);
+    ctx.fillStyle = armorLevel >= 3 ? 'rgba(239, 68, 68, 0.5)' : armorLevel === 2 ? 'rgba(56, 189, 248, 0.55)' : 'rgba(148, 163, 184, 0.55)';
     ctx.fill();
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
   }
 
-  // 날개 (양옆)
-  ctx.fillStyle = isZombie ? '#3f6212' : 'rgba(0,0,0,0.15)';
-  ctx.beginPath(); ctx.ellipse(-2, -14, 9, 4, 0.2, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(-2, 14, 9, 4, -0.2, 0, Math.PI * 2); ctx.fill();
+  // 5. 날개 (전술 그립 자세)
+  ctx.fillStyle = isZombie ? '#365314' : 'rgba(0,0,0,0.18)';
+  ctx.beginPath(); ctx.ellipse(1, -14, 9, 4.5, 0.35, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(4, 13, 9, 4.5, -0.35, 0, Math.PI * 2); ctx.fill();
 
-  // 오리 부리 (앞쪽)
+  // 6. 부리
   ctx.beginPath();
-  ctx.ellipse(16, 0, 9, 6, 0, 0, Math.PI * 2);
+  ctx.ellipse(16, 0, 9.5, 6, 0, 0, Math.PI * 2);
   ctx.fillStyle = isZombie ? '#65a30d' : (skin?.beak || '#f97316');
   ctx.fill();
+  ctx.lineWidth = 1.8;
+  ctx.strokeStyle = '#0f172a';
   ctx.stroke();
 
-  // 눈 (좀비는 붉은 눈)
-  ctx.fillStyle = isZombie ? '#ef4444' : '#0f172a';
-  ctx.beginPath(); ctx.arc(7, -6, 2.5, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(7, 6, 2.5, 0, Math.PI * 2); ctx.fill();
+  // 콧구멍 디테일
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.beginPath(); ctx.arc(18, -2, 1.1, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(18, 2, 1.1, 0, Math.PI * 2); ctx.fill();
 
-  // 총기 또는 근접무기 렌더링
+  // 7. 눈 (좀비는 발광 적안 + 찢어진 상처)
+  if (isZombie) {
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath(); ctx.arc(7, -6, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(7, 6, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#991b1b'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(-6, -5); ctx.lineTo(2, 4); ctx.stroke();
+  } else {
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath(); ctx.arc(7, -6, 2.6, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(7, 6, 2.6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(8, -6.5, 0.9, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(8, 5.5, 0.9, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // 8. 무기 렌더링 & 총구 화염
   if (!isZombie) {
-    ctx.fillStyle = '#334155';
+    ctx.fillStyle = '#1e293b';
+    ctx.strokeStyle = '#090d16';
+    ctx.lineWidth = 1.2;
+    let barrelEnd = 22;
     if (weaponType === 'scythe') {
-      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(6, 12); ctx.lineTo(26, 12); ctx.arc(24, 4, 9, 0.3, 2.2); ctx.stroke();
-    } else if (weaponType === 'sniper' || weaponType === 'rifle') {
-      ctx.fillRect(8, 8, 22, 4);
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(4, 12); ctx.lineTo(28, 12); ctx.arc(25, 3, 10, 0.3, 2.3); ctx.stroke();
+    } else if (weaponType === 'sniper') {
+      ctx.fillRect(6, 8, 28, 4); ctx.strokeRect(6, 8, 28, 4);
+      ctx.fillStyle = '#475569'; ctx.fillRect(12, 7, 10, 6);
+      barrelEnd = 35;
+    } else if (weaponType === 'rifle') {
+      ctx.fillRect(6, 8, 22, 4.5); ctx.strokeRect(6, 8, 22, 4.5);
+      barrelEnd = 29;
     } else {
-      ctx.fillRect(10, 8, 13, 4);
+      ctx.fillRect(9, 8, 13, 4); ctx.strokeRect(9, 8, 13, 4);
+      barrelEnd = 23;
+    }
+
+    if (muzzleFlash && weaponType !== 'scythe') {
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.moveTo(barrelEnd, 10);
+      ctx.lineTo(barrelEnd + 14, 5);
+      ctx.lineTo(barrelEnd + 10, 10);
+      ctx.lineTo(barrelEnd + 14, 15);
+      ctx.closePath();
+      ctx.fill();
     }
   }
 
-  // 전술 모자 / 헬멧
+  // 9. 헤드기어
   const hat = isZombie ? 'none' : (skin?.hat || 'none');
   if (hat === 'helmet') {
-    ctx.beginPath(); ctx.arc(-1, 0, 12, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(51, 65, 85, 0.85)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(-2, 0, 13, 0, Math.PI * 2);
+    ctx.fillStyle = '#334155'; ctx.fill();
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
   } else if (hat === 'beret') {
-    ctx.beginPath(); ctx.ellipse(-2, -3, 11, 9, -0.3, 0, Math.PI * 2);
-    ctx.fillStyle = '#dc2626'; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(-2, -3, 12, 9.5, -0.35, 0, Math.PI * 2);
+    ctx.fillStyle = '#b91c1c'; ctx.fill();
+    ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 1.5; ctx.stroke();
   } else if (hat === 'headset') {
-    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(0, 0, 15, -Math.PI/2, Math.PI/2); ctx.stroke();
+    ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.arc(0, 0, 15.5, -Math.PI/2, Math.PI/2); ctx.stroke();
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(-3, -17, 6, 4); ctx.fillRect(-3, 13, 6, 4);
   } else if (hat === 'pirate') {
-    ctx.beginPath(); ctx.moveTo(-10, -12); ctx.lineTo(8, 0); ctx.lineTo(-10, 12); ctx.closePath();
-    ctx.fillStyle = '#1e293b'; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-11, -13); ctx.lineTo(9, 0); ctx.lineTo(-11, 13); ctx.closePath();
+    ctx.fillStyle = '#0f172a'; ctx.fill();
+    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.5; ctx.stroke();
   }
 
   ctx.restore();
 }
 
+// 캐릭터 위 체력바 + 닉네임 렌더링
+function drawOverheadBar(ctx, x, y, name, hp, maxHp, nameColor = '#fff') {
+  const barW = 44, barH = 5;
+  const ratio = Math.max(0, Math.min(1, hp / maxHp));
+  ctx.fillStyle = 'rgba(9, 13, 22, 0.85)';
+  ctx.fillRect(x - barW / 2 - 1, y - 30, barW + 2, barH + 2);
+
+  ctx.fillStyle = ratio > 0.5 ? '#22c55e' : ratio > 0.25 ? '#eab308' : '#ef4444';
+  ctx.fillRect(x - barW / 2, y - 29, barW * ratio, barH);
+
+  ctx.fillStyle = nameColor;
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(name, x, y - 34);
+}
+
 function drawPreview() {
   const pCanvas = document.getElementById('duckPreview');
   const pCtx = pCanvas.getContext('2d');
-  pCtx.clearRect(0, 0, 130, 130);
-  drawDuckCharacter(pCtx, 65, 65, -0.3, customSkin, false, 'rifle', 0);
+  pCtx.clearRect(0, 0, 140, 140);
+  drawDuckCharacter(pCtx, 70, 70, -0.35, customSkin, false, 'rifle', 1, false);
 }
 initCustomizer();
 
 /** =================================================================
- *  3. 계정 인증 & Supabase 랭킹 보드
+ *  3. 계정 인증 & 확장 은신처 업그레이드 (6종)
  * ================================================================= */
-let currentUser = { username: '', pin: '', gold: 100, upg: { speed: 1, bag: 1, hp: 1 }, skin: customSkin };
+const DEFAULT_UPG = { speed: 1, bag: 1, hp: 1, vision: 1, hack: 1, dmg: 1 };
+let currentUser = { username: '', pin: '', gold: 100, upg: { ...DEFAULT_UPG }, skin: customSkin };
 
 async function handleLogin() {
   const nameInput = document.getElementById('login-name').value.trim();
@@ -412,7 +519,7 @@ async function handleLogin() {
     return;
   }
   btn.disabled = true;
-  msgEl.textContent = '서버에서 요원 기록 조회 중...';
+  msgEl.textContent = '은신처 데이터베이스 동기화 중...';
 
   try {
     const { data, error } = await sbClient.from('players').select('*').eq('username', nameInput).maybeSingle();
@@ -428,7 +535,7 @@ async function handleLogin() {
         username: data.username,
         pin: data.pin,
         gold: data.gold,
-        upg: { speed: 1, bag: 1, hp: 1, ...(data.upg || {}) },
+        upg: { ...DEFAULT_UPG, ...(data.upg || {}) },
         skin: data.skin || customSkin
       };
     } else {
@@ -436,7 +543,7 @@ async function handleLogin() {
         username: nameInput,
         pin: pinInput,
         gold: 100,
-        upg: { speed: 1, bag: 1, hp: 1 },
+        upg: { ...DEFAULT_UPG },
         skin: customSkin
       };
       const { error: insErr } = await sbClient.from('players').insert([newUser]);
@@ -478,23 +585,27 @@ async function loadLeaderboard() {
   listEl.innerHTML = data.map((row, idx) => `
     <div class="rank-row rank-${idx + 1}">
       <span><b>#${idx + 1}</b> ${row.username}</span>
-      <span style="color:#facc15; font-weight:700;">${row.gold.toLocaleString()} G</span>
+      <span style="color:#fbbf24; font-weight:800;">${row.gold.toLocaleString()} G</span>
     </div>
   `).join('');
 }
 
 function getStats() {
+  const u = currentUser.upg;
   return {
-    speed: 210 + (currentUser.upg.speed - 1) * 28,
-    bagCap: 5 + currentUser.upg.bag,
-    maxHp: 100 + (currentUser.upg.hp - 1) * 25
+    speed: 210 + (u.speed - 1) * 26,
+    bagCap: 5 + u.bag,
+    maxHp: 100 + (u.hp - 1) * 25,
+    visionDist: 520 + (u.vision - 1) * 75,
+    hackTime: Math.max(1.2, 3.0 - (u.hack - 1) * 0.35),
+    dmgMult: 1 + (u.dmg - 1) * 0.12
   };
 }
 
 function getUpgradeCost(type) {
   const lvl = currentUser.upg[type];
-  const base = type === 'speed' ? 100 : type === 'bag' ? 150 : 120;
-  return Math.floor(base * Math.pow(1.5, lvl - 1));
+  const bases = { speed: 100, bag: 150, hp: 120, vision: 140, hack: 130, dmg: 180 };
+  return Math.floor((bases[type] || 120) * Math.pow(1.55, lvl - 1));
 }
 
 async function buyUpgrade(type) {
@@ -509,7 +620,7 @@ async function buyUpgrade(type) {
 function updateLobbyUI() {
   document.getElementById('ui-gold').textContent = currentUser.gold;
   const stats = getStats();
-  ['speed', 'bag', 'hp'].forEach(type => {
+  ['speed', 'bag', 'hp', 'vision', 'hack', 'dmg'].forEach(type => {
     const lvl = currentUser.upg[type];
     const cost = getUpgradeCost(type);
     document.getElementById(`lvl-${type}`).textContent = lvl;
@@ -520,66 +631,90 @@ function updateLobbyUI() {
   document.getElementById('val-speed').textContent = stats.speed;
   document.getElementById('val-bag').textContent = stats.bagCap;
   document.getElementById('val-hp').textContent = stats.maxHp;
+  document.getElementById('val-vision').textContent = stats.visionDist;
+  document.getElementById('val-hack').textContent = stats.hackTime.toFixed(1);
+  document.getElementById('val-dmg').textContent = Math.round((stats.dmgMult - 1) * 100);
 }
 
 /** =================================================================
- *  4. 아이템 데이터베이스 & 장소별 스폰 확률 테이블
+ *  4. 5단계 희귀도 아이템 DB (일반 / 초희귀 / 에픽 / 신화 / 레전더리)
  * ================================================================= */
-const ITEM_DB = {
-  // 화폐
-  cash_bundle:  { id: 'cash_bundle',  name: '현금 다발',       type: 'money',  value: 80,  rarity: 'common' },
-  gold_watch:   { id: 'gold_watch',   name: '황금 회중시계',   type: 'money',  value: 250, rarity: 'rare' },
-  diamond_duck: { id: 'diamond_duck', name: '다이아 오리상',   type: 'money',  value: 600, rarity: 'legend' },
-  // 덕코프 총기 및 근접무기 (비쌀수록 확률 낮음)
-  scythe:       { id: 'scythe',       name: '녹슨 전투 낫',    type: 'weapon', wType: 'scythe', dmg: 38, rate: 0.45, range: 65,  value: 90,  rarity: 'common' },
-  pistol:       { id: 'pistol',       name: 'PM 마카로프 권총', type: 'weapon', wType: 'pistol', dmg: 22, rate: 0.35, range: 420, value: 110, rarity: 'common' },
-  shotgun:      { id: 'shotgun',      name: 'MP-133 샷건',     type: 'weapon', wType: 'rifle',  dmg: 55, rate: 0.85, range: 260, value: 240, rarity: 'rare' },
-  ak74:         { id: 'ak74',         name: 'AK-74 돌격소총',  type: 'weapon', wType: 'rifle',  dmg: 32, rate: 0.16, range: 520, value: 420, rarity: 'epic' },
-  awm:          { id: 'awm',          name: 'AWM 저격소총',    type: 'weapon', wType: 'sniper', dmg: 95, rate: 1.25, range: 780, value: 750, rarity: 'legend' },
-  // 부위별 보호갑바 (투구 / 갑바)
-  helm_1:       { id: 'helm_1',       name: '1급 오토바이 헬멧', type: 'helmet', def: 0.12, value: 100, rarity: 'common' },
-  helm_2:       { id: 'helm_2',       name: '3급 알틴 방탄모',   type: 'helmet', def: 0.25, value: 320, rarity: 'epic' },
-  armor_1:      { id: 'armor_1',      name: '2급 경량 방탄조끼', type: 'armor',  def: 0.18, lvl: 1, value: 140, rarity: 'common' },
-  armor_2:      { id: 'armor_2',      name: '4급 중장갑 방탄복', type: 'armor',  def: 0.35, lvl: 2, value: 450, rarity: 'epic' },
-  // 투척물 & 의료품
-  grenade:      { id: 'grenade',      name: 'F-1 파편 수류탄', type: 'grenade', value: 130, rarity: 'rare' },
-  smoke:        { id: 'smoke',        name: 'RDG-2 연막탄',    type: 'smoke',   value: 90,  rarity: 'common' },
-  medkit:       { id: 'medkit',       name: '군용 구급상자',   type: 'heal',    heal: 50, value: 110, rarity: 'common' },
-  stim:         { id: 'stim',         name: '전투 아드레날린', type: 'heal',    heal: 90, value: 260, rarity: 'rare' }
+const RARITY_LABELS = {
+  common:    '일반',
+  superrare: '초희귀',
+  epic:      '에픽',
+  mythic:    '신화',
+  legendary: '레전더리'
 };
 
-// 장소별 가중치 드랍 테이블 (비싼 총기일수록 가중치가 매우 낮음)
-const ZONE_LOOT_TABLES = {
-  police: [ // 경찰서: 총기, 방탄복, 수류탄 특화
-    { id: 'pistol', w: 35 }, { id: 'armor_1', w: 25 }, { id: 'helm_1', w: 20 },
-    { id: 'shotgun', w: 15 }, { id: 'grenade', w: 12 }, { id: 'ak74', w: 6 },
-    { id: 'armor_2', w: 5 }, { id: 'helm_2', w: 4 }, { id: 'awm', w: 1.5 }
-  ],
-  hospital: [ // 병원: 회복 아이템, 고가 귀중품 특화
-    { id: 'medkit', w: 45 }, { id: 'stim', w: 25 }, { id: 'cash_bundle', w: 20 },
-    { id: 'smoke', w: 10 }, { id: 'gold_watch', w: 6 }
-  ],
-  farm: [ // 농가: 전투 낫, 연막탄, 현금
-    { id: 'scythe', w: 45 }, { id: 'cash_bundle', w: 30 }, { id: 'smoke', w: 15 },
-    { id: 'shotgun', w: 8 }, { id: 'gold_watch', w: 4 }
-  ],
-  house: [ // 일반 주택: 잡화, 현금, 권총, 희귀 귀중품
-    { id: 'cash_bundle', w: 40 }, { id: 'medkit', w: 20 }, { id: 'pistol', w: 15 },
-    { id: 'helm_1', w: 12 }, { id: 'gold_watch', w: 8 }, { id: 'diamond_duck', w: 2 }
-  ]
+// 희귀도별 기본 출현 가중치 (높은 등급일수록 극적으로 낮음)
+const RARITY_WEIGHTS = {
+  common:    100,
+  superrare: 38,
+  epic:      14,
+  mythic:    4.5,
+  legendary: 1.2
+};
+
+const ITEM_DB = {
+  // 화폐 및 귀중품
+  cash_bundle:  { id: 'cash_bundle',  name: '구겨진 지폐 다발',     type: 'money',   value: 75,   rarity: 'common' },
+  silver_coin:  { id: 'silver_coin',  name: '덕코프 기념 은화',     type: 'money',   value: 190,  rarity: 'superrare' },
+  gold_watch:   { id: 'gold_watch',   name: '황금 회중시계',        type: 'money',   value: 380,  rarity: 'epic' },
+  ruby_egg:     { id: 'ruby_egg',     name: '황실 루비 오리알',     type: 'money',   value: 750,  rarity: 'mythic' },
+  diamond_duck: { id: 'diamond_duck', name: '순수 다이아몬드 오리', type: 'money',   value: 1500, rarity: 'legendary' },
+
+  // 무기 (근접 & 총기)
+  scythe:       { id: 'scythe',       name: '농부의 녹슨 낫',       type: 'weapon',  wType: 'scythe', dmg: 40,  rate: 0.42, range: 68,  value: 85,   rarity: 'common' },
+  pistol:       { id: 'pistol',       name: 'PM 마카로프 권총',     type: 'weapon',  wType: 'pistol', dmg: 22,  rate: 0.34, range: 430, value: 100,  rarity: 'common' },
+  mp5:          { id: 'mp5',          name: 'MP5 전술 기관단총',    type: 'weapon',  wType: 'rifle',  dmg: 20,  rate: 0.13, range: 450, value: 220,  rarity: 'superrare' },
+  shotgun:      { id: 'shotgun',      name: 'MP-133 펌프 샷건',     type: 'weapon',  wType: 'rifle',  dmg: 58,  rate: 0.80, range: 270, value: 250,  rarity: 'superrare' },
+  ak74:         { id: 'ak74',         name: 'AK-74M 돌격소총',      type: 'weapon',  wType: 'rifle',  dmg: 34,  rate: 0.16, range: 540, value: 440,  rarity: 'epic' },
+  m4_custom:    { id: 'm4_custom',    name: 'M4A1 특수부대 커스텀', type: 'weapon',  wType: 'rifle',  dmg: 42,  rate: 0.13, range: 600, value: 820,  rarity: 'mythic' },
+  awm_gold:     { id: 'awm_gold',     name: '금장 AWM 대물 저격총', type: 'weapon',  wType: 'sniper', dmg: 125, rate: 1.15, range: 850, value: 1600, rarity: 'legendary' },
+
+  // 부위별 보호갑바 (투구 & 갑바)
+  helm_1:       { id: 'helm_1',       name: '1급 오토바이 헬멧',   type: 'helmet',  def: 0.12, value: 95,   rarity: 'common' },
+  helm_2:       { id: 'helm_2',       name: '2급 케블라 방탄모',    type: 'helmet',  def: 0.20, value: 210,  rarity: 'superrare' },
+  helm_3:       { id: 'helm_3',       name: '3급 알틴 중장갑 투구', type: 'helmet',  def: 0.30, value: 450,  rarity: 'epic' },
+  helm_4:       { id: 'helm_4',       name: '티타늄 타이탄 헬멧',   type: 'helmet',  def: 0.38, value: 900,  rarity: 'mythic' },
+
+  armor_1:      { id: 'armor_1',      name: '1급 경량 방탄조끼',    type: 'armor',   def: 0.15, lvl: 1, value: 110,  rarity: 'common' },
+  armor_2:      { id: 'armor_2',      name: '2급 경찰 전술 조끼',   type: 'armor',   def: 0.24, lvl: 1, value: 240,  rarity: 'superrare' },
+  armor_3:      { id: 'armor_3',      name: '4급 특수부대 방탄복',  type: 'armor',   def: 0.34, lvl: 2, value: 480,  rarity: 'epic' },
+  armor_4:      { id: 'armor_4',      name: '드래곤스케일 나노갑바',type: 'armor',   def: 0.45, lvl: 3, value: 1450, rarity: 'legendary' },
+
+  // 투척물 & 의료품
+  smoke:        { id: 'smoke',        name: 'RDG-2 연막탄',         type: 'smoke',   value: 85,   rarity: 'common' },
+  grenade:      { id: 'grenade',      name: 'F-1 파편 수류탄',      type: 'grenade', value: 160,  rarity: 'superrare' },
+  medkit:       { id: 'medkit',       name: '야전 구급상자',        type: 'heal',    heal: 50,  value: 100,  rarity: 'common' },
+  stim:         { id: 'stim',         name: '전투 아드레날린 주사', type: 'heal',    heal: 95,  value: 260,  rarity: 'superrare' },
+  phoenix_kit:  { id: 'phoenix_kit',  name: '불사조 나노 재생키트', type: 'heal',    heal: 250, value: 650,  rarity: 'mythic' }
+};
+
+// 장소별 등장 아이템 풀 (각 아이템의 희귀도 가중치에 장소 보정치를 곱해 확률 결정)
+const ZONE_POOLS = {
+  police:   ['pistol', 'armor_1', 'helm_1', 'mp5', 'shotgun', 'armor_2', 'helm_2', 'grenade', 'ak74', 'helm_3', 'armor_3', 'm4_custom', 'helm_4', 'awm_gold', 'armor_4'],
+  hospital: ['medkit', 'cash_bundle', 'smoke', 'stim', 'silver_coin', 'gold_watch', 'phoenix_kit', 'ruby_egg'],
+  farm:     ['scythe', 'cash_bundle', 'smoke', 'shotgun', 'silver_coin', 'gold_watch', 'ruby_egg'],
+  house:    ['cash_bundle', 'medkit', 'helm_1', 'pistol', 'silver_coin', 'gold_watch', 'armor_3', 'ruby_egg', 'diamond_duck']
 };
 
 function rollChestLoot(zoneType) {
-  const table = ZONE_LOOT_TABLES[zoneType] || ZONE_LOOT_TABLES.house;
-  const count = 2 + Math.floor(Math.random() * 2); // 상자당 2~3개 아이템
+  const pool = ZONE_POOLS[zoneType] || ZONE_POOLS.house;
+  const weighted = pool.map(id => {
+    const item = ITEM_DB[id];
+    return { item, w: RARITY_WEIGHTS[item.rarity] || 10 };
+  });
+  const totalW = weighted.reduce((s, e) => s + e.w, 0);
+  const count = 2 + Math.floor(Math.random() * 2);
   const result = [];
-  const totalWeight = table.reduce((s, e) => s + e.w, 0);
 
   for (let i = 0; i < count; i++) {
-    let r = Math.random() * totalWeight;
-    for (const entry of table) {
+    let r = Math.random() * totalW;
+    for (const entry of weighted) {
       if ((r -= entry.w) <= 0) {
-        result.push({ ...ITEM_DB[entry.id], uid: Math.random().toString(36).slice(2, 8) });
+        result.push({ ...entry.item, uid: Math.random().toString(36).slice(2, 9) });
         break;
       }
     }
@@ -588,42 +723,35 @@ function rollChestLoot(zoneType) {
 }
 
 /** =================================================================
- *  5. 10배 확장된 월드 맵 (5400 x 4200) & 마을 건축물 설계
+ *  5. 10배 확장된 오픈월드 & 마을 건축물 설계
  * ================================================================= */
 const MAP_W = 5400, MAP_H = 4200;
 
-// 건물 구역 정의 (바닥 색상, 이름, 드랍 테이블 연동)
 const BUILDINGS = [
-  { name: '🚓 중앙 경찰서', zone: 'police',   x: 2200, y: 1600, w: 680, h: 520, color: '#1e3a8a' },
-  { name: '🏥 성심 종합병원', zone: 'hospital', x: 800,  y: 900,  w: 620, h: 480, color: '#065f46' },
-  { name: '🌾 외곽 농가 창고', zone: 'farm',     x: 3900, y: 800,  w: 580, h: 460, color: '#713f12' },
-  { name: '🌾 남부 농가',     zone: 'farm',     x: 1100, y: 3100, w: 540, h: 440, color: '#713f12' },
-  { name: '🏠 동부 주택단지', zone: 'house',    x: 3800, y: 2700, w: 640, h: 500, color: '#334155' },
-  { name: '🏠 북부 전원주택', zone: 'house',    x: 2400, y: 450,  w: 500, h: 400, color: '#334155' }
+  { name: '🚓 중앙 경찰청 본부', zone: 'police',   x: 2250, y: 1650, w: 720, h: 540, color: '#172554' },
+  { name: '🏥 성심 종합병원',    zone: 'hospital', x: 850,  y: 950,  w: 640, h: 500, color: '#064e3b' },
+  { name: '🌾 북동부 농가 창고', zone: 'farm',     x: 3900, y: 800,  w: 580, h: 460, color: '#451a03' },
+  { name: '🌾 남서부 곡물 농장', zone: 'farm',     x: 1100, y: 3100, w: 560, h: 450, color: '#451a03' },
+  { name: '🏠 동부 고급 주택가', zone: 'house',    x: 3800, y: 2700, w: 660, h: 520, color: '#1e293b' },
+  { name: '🏠 북부 전원 주택',   zone: 'house',    x: 2400, y: 450,  w: 520, h: 420, color: '#1e293b' }
 ];
 
-// 건물 외벽 (출입구를 남긴 벽체)
 const WALLS = [];
 BUILDINGS.forEach(b => {
-  const t = 24, door = 110;
-  // 상단 벽 (가운데 문)
+  const t = 24, door = 115;
   WALLS.push({ x: b.x, y: b.y, w: (b.w - door)/2, h: t });
   WALLS.push({ x: b.x + (b.w + door)/2, y: b.y, w: (b.w - door)/2, h: t });
-  // 하단 벽 (가운데 문)
   WALLS.push({ x: b.x, y: b.y + b.h - t, w: (b.w - door)/2, h: t });
   WALLS.push({ x: b.x + (b.w + door)/2, y: b.y + b.h - t, w: (b.w - door)/2, h: t });
-  // 좌우 벽
   WALLS.push({ x: b.x, y: b.y, w: t, h: b.h });
   WALLS.push({ x: b.x + b.w - t, y: b.y, w: t, h: b.h });
 });
 
-// 은신 부쉬 (들어가면 반투명 위장)
 const BUSHES = [];
-for (let i = 0; i < 45; i++) {
-  BUSHES.push({ x: 300 + (i * 523) % (MAP_W - 600), y: 300 + (i * 397) % (MAP_H - 600), r: 58 });
+for (let i = 0; i < 48; i++) {
+  BUSHES.push({ x: 320 + (i * 523) % (MAP_W - 640), y: 320 + (i * 397) % (MAP_H - 640), r: 60 });
 }
 
-// 탈출구 4곳 (맵 외곽 모서리)
 const EXTRACT_ZONES = [
   { x: 120, y: 120, w: 180, h: 180 },
   { x: MAP_W - 300, y: 120, w: 180, h: 180 },
@@ -632,14 +760,14 @@ const EXTRACT_ZONES = [
 ];
 
 /** =================================================================
- *  6. 멀티플레이 통신 (MQTT over WSS)
+ *  6. 멀티플레이 동기화 (MQTT over WSS)
  * ================================================================= */
-const mySessionId = 'duck_' + Math.random().toString(36).substring(2, 9);
+const mySessionId = 'duck2_' + Math.random().toString(36).substring(2, 9);
 let client = null, isConnected = false, currentTopic = '';
 
 function initNetwork() {
   const statusEl = document.getElementById('net-status');
-  client = mqtt.connect('wss://broker.emqx.io:8084/mqtt', { clientId: 'dk_' + mySessionId, clean: true });
+  client = mqtt.connect('wss://broker.emqx.io:8084/mqtt', { clientId: 'dk2_' + mySessionId, clean: true });
   client.on('connect', () => {
     isConnected = true;
     statusEl.textContent = '🟢 실시간 멀티 서버 연결됨';
@@ -657,8 +785,8 @@ function initNetwork() {
 function subscribeRoom() {
   if (!isConnected) return;
   if (currentTopic) client.unsubscribe(currentTopic);
-  const room = (document.getElementById('input-room').value.trim() || 'DUCK-1').toUpperCase();
-  currentTopic = `duckov_v1/room_${room}`;
+  const room = (document.getElementById('input-room').value.trim() || 'DUCK-2').toUpperCase();
+  currentTopic = `duckov_v2/room_${room}`;
   client.subscribe(currentTopic);
   sendPacket({ type: 'SYNC_REQ' });
 }
@@ -671,24 +799,29 @@ function sendPacket(data) {
 initNetwork();
 
 /** =================================================================
- *  7. 인게임 상태, 전투(PvP/좀비), 루팅 & 인벤토리
+ *  7. 인게임 엔진, 전방 원뿔 시야, 전투 및 루팅
  * ================================================================= */
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
+// 전방 시야 마스크용 오프스크린 캔버스
+const fogCanvas = document.createElement('canvas');
+fogCanvas.width = canvas.width;
+fogCanvas.height = canvas.height;
+const fogCtx = fogCanvas.getContext('2d');
 
 let gameRunning = false, lastTime = 0, syncTimer = 0, matchTime = 300;
-let mouse = { x: 530, y: 340, down: false };
+let mouse = { x: 550, y: 350, down: false };
 
 let player = {
-  x: 450, y: 450, r: 17, angle: 0, hp: 100,
+  x: 450, y: 450, r: 17, angle: 0, hp: 100, maxHp: 100,
   bag: [],
   equip: { weapon: { ...ITEM_DB.pistol }, helmet: null, armor: null },
-  hackProgress: 0, hackingChestId: null, extractProgress: 0, fireCd: 0
+  hackProgress: 0, extractProgress: 0, fireCd: 0, muzzleTimer: 0
 };
 
 let otherPlayers = {};
 let chests = [];
-let groundItems = []; // 바닥에 버려진 아이템
+let groundItems = [];
 let bullets = [];
 let grenades = [];
 let smokes = [];
@@ -715,7 +848,6 @@ canvas.addEventListener('mousedown', () => mouse.down = true);
 window.addEventListener('mouseup', () => mouse.down = false);
 
 function generateWorldEntities() {
-  // 건물 내부 및 외곽 상자 배치
   const newChests = [];
   let cid = 0;
   BUILDINGS.forEach(b => {
@@ -724,8 +856,8 @@ function generateWorldEntities() {
         id: cid++,
         zone: b.zone,
         zoneName: b.name,
-        x: b.x + 110 + (i % 2) * (b.w - 220),
-        y: b.y + 110 + Math.floor(i / 2) * (b.h - 220),
+        x: b.x + 115 + (i % 2) * (b.w - 230),
+        y: b.y + 115 + Math.floor(i / 2) * (b.h - 230),
         opened: false,
         items: rollChestLoot(b.zone)
       });
@@ -733,13 +865,19 @@ function generateWorldEntities() {
   });
   chests = newChests;
 
-  // 개별 배회 & 추적형 좀비 스폰 (28마리)
   zombies = [];
-  for (let i = 0; i < 28; i++) {
-    const zx = 600 + (i * 431) % (MAP_W - 1000);
-    const zy = 600 + (i * 317) % (MAP_H - 1000);
+  for (let i = 0; i < 32; i++) {
+    const isBrute = i % 5 === 0; // 5마리마다 탱커형 좀비
     zombies.push({
-      id: i, x: zx, y: zy, hp: 75, r: 17,
+      id: i,
+      name: isBrute ? '중장갑 감염오리' : '감염된 좀비오리',
+      x: 550 + (i * 431) % (MAP_W - 950),
+      y: 550 + (i * 317) % (MAP_H - 950),
+      hp: isBrute ? 160 : 80,
+      maxHp: isBrute ? 160 : 80,
+      speed: isBrute ? 125 : 155,
+      dmg: isBrute ? 26 : 16,
+      r: 17,
       angle: Math.random() * Math.PI * 2,
       wanderTimer: Math.random() * 3,
       atkCd: 0
@@ -754,7 +892,7 @@ function handlePacket(pkt) {
   } else if (pkt.type === 'SHOOT') {
     bullets.push({ ...pkt.bullet, owner: pkt.sender });
   } else if (pkt.type === 'HIT' && pkt.target === mySessionId) {
-    takeDamage(pkt.dmg, `${pkt.attackerName}의 공격에 쓰러졌습니다.`);
+    takeDamage(pkt.dmg, `${pkt.attackerName}의 사격에 전사했습니다.`);
   } else if (pkt.type === 'THROW') {
     if (pkt.kind === 'grenade') grenades.push(pkt.obj);
     else smokes.push(pkt.obj);
@@ -783,10 +921,10 @@ function startGame() {
 
   const stats = getStats();
   player = {
-    x: 450, y: 450, r: 17, angle: 0, hp: stats.maxHp,
+    x: 450, y: 450, r: 17, angle: 0, hp: stats.maxHp, maxHp: stats.maxHp,
     bag: [{ ...ITEM_DB.medkit, uid: 'start_med' }],
     equip: { weapon: { ...ITEM_DB.pistol }, helmet: null, armor: null },
-    hackProgress: 0, hackingChestId: null, extractProgress: 0, fireCd: 0
+    hackProgress: 0, extractProgress: 0, fireCd: 0, muzzleTimer: 0
   };
   otherPlayers = {};
   groundItems = [];
@@ -817,14 +955,14 @@ async function endGame(success, reason) {
 
   if (success) {
     currentUser.gold += totalEarned;
-    titleEl.textContent = '🚁 탈출 성공!';
+    titleEl.textContent = '🚁 탈출 성공 (EXTRACTED)';
     titleEl.style.color = '#34d399';
-    descEl.textContent = `전리품 및 장비를 매각하여 +${totalEarned} G를 획득했습니다!`;
+    descEl.textContent = `확보한 전리품 및 장비를 매각하여 +${totalEarned.toLocaleString()} G를 획득했습니다!`;
     await syncCloudSave();
   } else {
     titleEl.textContent = '💀 작전 중 전사 (KIA)';
     titleEl.style.color = '#f87171';
-    descEl.textContent = `${reason} 소지하던 ${totalEarned} G 상당의 전리품을 모두 잃었습니다.`;
+    descEl.textContent = `${reason} 소지하던 ${totalEarned.toLocaleString()} G 상당의 전리품을 모두 잃었습니다.`;
   }
   document.getElementById('result-modal').classList.remove('hidden');
 }
@@ -836,7 +974,7 @@ function returnToLobby() {
 }
 
 function getTotalArmorReduction() {
-  return Math.min(0.65, (player.equip.helmet?.def || 0) + (player.equip.armor?.def || 0));
+  return Math.min(0.75, (player.equip.helmet?.def || 0) + (player.equip.armor?.def || 0));
 }
 
 function takeDamage(rawDmg, deathReason) {
@@ -849,8 +987,23 @@ function takeDamage(rawDmg, deathReason) {
   }
 }
 
+// 특정 좌표가 현재 플레이어의 전방 시야각 안에 있는지 판정
+function isPointVisible(tx, ty, visionDist) {
+  const dx = tx - player.x;
+  const dy = ty - player.y;
+  const dist = Math.hypot(dx, dy);
+  if (dist < 110) return true; // 캐릭터 바로 주변 근접 시야
+  if (dist > visionDist) return false;
+
+  const targetAngle = Math.atan2(dy, dx);
+  let diff = targetAngle - player.angle;
+  while (diff > Math.PI) diff -= Math.PI * 2;
+  while (diff < -Math.PI) diff += Math.PI * 2;
+  return Math.abs(diff) <= 0.92; // 약 ±52.7도 전방 시야각
+}
+
 /** =================================================================
- *  8. 상자 해킹 결과 창 & 인벤토리(B) 장착·버리기 UI
+ *  8. 상자 해킹 결과 창 & 인벤토리(B) 장착·버리기
  * ================================================================= */
 let activeChest = null;
 
@@ -871,7 +1024,7 @@ function renderLootModal() {
   listEl.innerHTML = activeChest.items.map((item, idx) => `
     <div class="item-card rarity-${item.rarity}">
       <div>
-        <b style="font-size:13px;">${item.name}</b>
+        <b style="font-size:13px;">${item.name}</b> <span class="tag-${item.rarity}" style="font-size:11px;">[${RARITY_LABELS[item.rarity]}]</span>
         <div style="font-size:11px; color:#94a3b8;">가치: ${item.value} G | ${getItemStatText(item)}</div>
       </div>
       <button class="btn-sm btn-take" onclick="takeItemFromChest(${idx})">가방에 넣기</button>
@@ -927,12 +1080,12 @@ function renderInventory() {
     return `
       <div class="item-card rarity-${item.rarity}">
         <div>
-          <b style="font-size:13px;">${item.name}</b>
+          <b style="font-size:13px;">${item.name}</b> <span class="tag-${item.rarity}" style="font-size:11px;">[${RARITY_LABELS[item.rarity]}]</span>
           <div style="font-size:11px; color:#94a3b8;">${item.value} G | ${getItemStatText(item)}</div>
         </div>
         <div>
           ${canEquip ? `<button class="btn-sm btn-equip" onclick="useOrEquipItem(${idx})">${btnLabel}</button>` : ''}
-          <button class="btn-sm btn-drop" onclick="dropItem(${idx})">바닥에 버리기</button>
+          <button class="btn-sm btn-drop" onclick="dropItem(${idx})">버리기</button>
         </div>
       </div>
     `;
@@ -943,7 +1096,7 @@ function getItemStatText(item) {
   if (item.type === 'weapon') return `공격력 ${item.dmg}`;
   if (item.type === 'helmet' || item.type === 'armor') return `피해감소 +${Math.round(item.def * 100)}%`;
   if (item.type === 'heal') return `체력 +${item.heal}`;
-  return '전술/환전 아이템';
+  return '전술/환전품';
 }
 
 function useOrEquipItem(idx) {
@@ -992,8 +1145,8 @@ function throwTactical(kind) {
 
   const obj = {
     x: player.x, y: player.y,
-    vx: Math.cos(player.angle) * 380,
-    vy: Math.sin(player.angle) * 380,
+    vx: Math.cos(player.angle) * 390,
+    vy: Math.sin(player.angle) * 390,
     timer: 1.4,
     owner: mySessionId
   };
@@ -1003,7 +1156,7 @@ function throwTactical(kind) {
 }
 
 /** =================================================================
- *  9. 메인 업데이트 & 렌더링 루프 (60FPS 최적화)
+ *  9. 메인 업데이트 & 렌더링 루프 (전방 시야 어둠 마스크 포함)
  * ================================================================= */
 function gameLoop(now) {
   if (!gameRunning) return;
@@ -1023,10 +1176,10 @@ function update(dt, now) {
   const camY = Math.max(0, Math.min(MAP_H - canvas.height, player.y - canvas.height / 2));
   player.angle = Math.atan2((mouse.y + camY) - player.y, (mouse.x + camX) - player.x);
 
-  // 1. 플레이어 이동 (모달 열려있으면 정지)
   const modalOpen = !document.getElementById('loot-modal').classList.contains('hidden') ||
                     !document.getElementById('inv-modal').classList.contains('hidden');
 
+  // 1. 이동
   if (!modalOpen) {
     let dx = 0, dy = 0;
     if (keys['KeyW'] || keys['ArrowUp']) dy -= 1;
@@ -1043,18 +1196,21 @@ function update(dt, now) {
     }
   }
 
-  // 2. 사격 및 근접 공격 (PvP + 좀비)
+  // 2. 사격 및 근접 공격
   player.fireCd = Math.max(0, player.fireCd - dt);
+  player.muzzleTimer = Math.max(0, player.muzzleTimer - dt);
   if (mouse.down && !modalOpen && player.fireCd <= 0) {
     const w = player.equip.weapon;
     player.fireCd = w.rate;
+    player.muzzleTimer = 0.06;
+    const finalDmg = Math.round(w.dmg * stats.dmgMult);
     const b = {
-      x: player.x + Math.cos(player.angle) * 22,
-      y: player.y + Math.sin(player.angle) * 22,
-      vx: Math.cos(player.angle) * (w.wType === 'scythe' ? 350 : 880),
-      vy: Math.sin(player.angle) * (w.wType === 'scythe' ? 350 : 880),
-      life: w.range / (w.wType === 'scythe' ? 350 : 880),
-      dmg: w.dmg,
+      x: player.x + Math.cos(player.angle) * 24,
+      y: player.y + Math.sin(player.angle) * 24,
+      vx: Math.cos(player.angle) * (w.wType === 'scythe' ? 360 : 920),
+      vy: Math.sin(player.angle) * (w.wType === 'scythe' ? 360 : 920),
+      life: w.range / (w.wType === 'scythe' ? 360 : 920),
+      dmg: finalDmg,
       owner: mySessionId
     };
     bullets.push(b);
@@ -1067,7 +1223,6 @@ function update(dt, now) {
     b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
     if (b.life <= 0 || hitWall(b.x, b.y, 3)) { bullets.splice(i, 1); continue; }
 
-    // 좀비 피격
     let hit = false;
     for (let j = zombies.length - 1; j >= 0; j--) {
       const z = zombies[j];
@@ -1075,8 +1230,7 @@ function update(dt, now) {
         z.hp -= b.dmg;
         hit = true;
         if (z.hp <= 0) {
-          // 좀비 처치 시 확률로 전리품 드랍
-          if (Math.random() < 0.6) {
+          if (Math.random() < 0.65) {
             const drop = { ...ITEM_DB.cash_bundle, uid: 'z_' + Math.random(), x: z.x, y: z.y };
             groundItems.push(drop);
             sendPacket({ type: 'DROP_ITEM', item: drop });
@@ -1088,7 +1242,6 @@ function update(dt, now) {
     }
     if (hit) { bullets.splice(i, 1); continue; }
 
-    // 다른 유저 PvP 피격
     if (b.owner === mySessionId) {
       for (const [id, op] of Object.entries(otherPlayers)) {
         if (Math.hypot(b.x - op.x, b.y - op.y) < 18) {
@@ -1100,16 +1253,13 @@ function update(dt, now) {
     }
   }
 
-  // 3. 수류탄 & 연막탄 업데이트
+  // 3. 수류탄 & 연막탄
   for (let i = grenades.length - 1; i >= 0; i--) {
     const g = grenades[i];
-    g.x += g.vx * dt; g.y += g.vy * dt;
-    g.vx *= 0.94; g.vy *= 0.94;
-    g.timer -= dt;
+    g.x += g.vx * dt; g.y += g.vy * dt; g.vx *= 0.94; g.vy *= 0.94; g.timer -= dt;
     if (g.timer <= 0) {
-      // 폭발 범위 피해 (반경 140)
-      if (Math.hypot(player.x - g.x, player.y - g.y) < 140) takeDamage(75, '수류탄 폭발에 휘말렸습니다.');
-      zombies.forEach(z => { if (Math.hypot(z.x - g.x, z.y - g.y) < 140) z.hp -= 100; });
+      if (Math.hypot(player.x - g.x, player.y - g.y) < 145) takeDamage(80, '수류탄 폭발에 휘말렸습니다.');
+      zombies.forEach(z => { if (Math.hypot(z.x - g.x, z.y - g.y) < 145) z.hp -= 120; });
       zombies = zombies.filter(z => z.hp > 0);
       grenades.splice(i, 1);
     }
@@ -1120,29 +1270,27 @@ function update(dt, now) {
     else { s.activeTime += dt; if (s.activeTime > 12) smokes.splice(i, 1); }
   }
 
-  // 4. 스마트 좀비 AI (개별 자유 배회 + 플레이어 발견 시 추적)
+  // 4. 스마트 좀비 AI
   const inBush = BUSHES.some(b => Math.hypot(player.x - b.x, player.y - b.y) < b.r - 10);
   const inSmoke = smokes.some(s => s.timer <= 0 && Math.hypot(player.x - s.x, player.y - s.y) < 120);
-  const detectRange = (inBush || inSmoke) ? 90 : 340;
+  const detectRange = (inBush || inSmoke) ? 95 : 350;
 
   for (const z of zombies) {
     z.atkCd = Math.max(0, z.atkCd - dt);
     const dist = Math.hypot(player.x - z.x, player.y - z.y);
 
     if (dist < detectRange) {
-      // 플레이어 추적
       z.angle = Math.atan2(player.y - z.y, player.x - z.x);
-      const zx = z.x + Math.cos(z.angle) * 145 * dt;
-      const zy = z.y + Math.sin(z.angle) * 145 * dt;
+      const zx = z.x + Math.cos(z.angle) * z.speed * dt;
+      const zy = z.y + Math.sin(z.angle) * z.speed * dt;
       if (!hitWall(zx, z.y, z.r)) z.x = zx;
       if (!hitWall(z.x, zy, z.r)) z.y = zy;
 
       if (dist < player.r + z.r + 4 && z.atkCd <= 0) {
         z.atkCd = 1.0;
-        takeDamage(16, '감염된 좀비 오리에게 당했습니다.');
+        takeDamage(z.dmg, `${z.name}에게 당했습니다.`);
       }
     } else {
-      // 개별 자유 배회
       z.wanderTimer -= dt;
       if (z.wanderTimer <= 0) {
         z.wanderTimer = 1.5 + Math.random() * 2.5;
@@ -1155,13 +1303,13 @@ function update(dt, now) {
     }
   }
 
-  // 5. 상자 3초 해킹 및 루팅 모달 열기
+  // 5. 상자 해킹
   const nearChest = chests.find(c => Math.hypot(player.x - c.x, player.y - c.y) < 48);
   if (nearChest && (keys['KeyE'] || keys['Space']) && !modalOpen) {
     if (nearChest.opened) {
       openLootModal(nearChest);
     } else {
-      player.hackProgress += dt / 3.0; // 정확히 3초 해킹
+      player.hackProgress += dt / stats.hackTime;
       if (player.hackProgress >= 1) {
         player.hackProgress = 0;
         nearChest.opened = true;
@@ -1173,7 +1321,7 @@ function update(dt, now) {
     player.hackProgress = 0;
   }
 
-  // 6. 탈출구 체크 (3초 유지)
+  // 6. 탈출구 판정
   const inExtract = EXTRACT_ZONES.some(z => player.x > z.x && player.x < z.x + z.w && player.y > z.y && player.y < z.y + z.h);
   if (inExtract) {
     player.extractProgress += dt / 3.0;
@@ -1182,7 +1330,7 @@ function update(dt, now) {
     player.extractProgress = 0;
   }
 
-  // 7. 멀티플레이 위치 동기화
+  // 7. 멀티 동기화 (체력 포함)
   syncTimer += dt;
   if (syncTimer >= 0.08) {
     syncTimer = 0;
@@ -1192,6 +1340,8 @@ function update(dt, now) {
       x: Math.round(player.x),
       y: Math.round(player.y),
       angle: Number(player.angle.toFixed(2)),
+      hp: player.hp,
+      maxHp: stats.maxHp,
       skin: currentUser.skin,
       wType: player.equip.weapon?.wType || 'pistol',
       armorLvl: player.equip.armor?.lvl || 0,
@@ -1202,9 +1352,8 @@ function update(dt, now) {
     }
   }
 
-  // HUD 갱신
   const curBuilding = BUILDINGS.find(b => player.x > b.x && player.x < b.x + b.w && player.y > b.y && player.y < b.y + b.h);
-  document.getElementById('hud-zone-name').textContent = `구역: ${curBuilding ? curBuilding.name : '🌲 외곽 수풀 지대'}`;
+  document.getElementById('hud-zone-name').textContent = `구역: ${curBuilding ? curBuilding.name : '🌲 외곽 황무지'}`;
   document.getElementById('hud-hp').textContent = `${player.hp}/${stats.maxHp}`;
   document.getElementById('hud-armor').textContent = `${Math.round(getTotalArmorReduction() * 100)}%`;
   document.getElementById('hud-weapon').textContent = player.equip.weapon?.name || '맨손';
@@ -1218,6 +1367,7 @@ function hitWall(cx, cy, r) {
 }
 
 function render() {
+  const stats = getStats();
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   const camX = Math.max(0, Math.min(MAP_W - canvas.width, player.x - canvas.width / 2));
   const camY = Math.max(0, Math.min(MAP_H - canvas.height, player.y - canvas.height / 2));
@@ -1225,115 +1375,144 @@ function render() {
   ctx.save();
   ctx.translate(-camX, -camY);
 
-  // 잔디 필드 & 그리드
-  ctx.fillStyle = '#14532d';
+  // 덕코프 어두운 전술 지형 배경
+  ctx.fillStyle = '#141a23';
   ctx.fillRect(0, 0, MAP_W, MAP_H);
-  ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.035)';
   ctx.lineWidth = 1;
-  for (let x = 0; x <= MAP_W; x += 120) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, MAP_H); ctx.stroke(); }
-  for (let y = 0; y <= MAP_H; y += 120) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(MAP_W, y); ctx.stroke(); }
+  for (let x = 0; x <= MAP_W; x += 100) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, MAP_H); ctx.stroke(); }
+  for (let y = 0; y <= MAP_H; y += 100) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(MAP_W, y); ctx.stroke(); }
 
   // 건물 바닥 및 간판
   for (const b of BUILDINGS) {
     ctx.fillStyle = b.color;
     ctx.fillRect(b.x, b.y, b.w, b.h);
-    ctx.fillStyle = 'rgba(255,255,255,0.25)';
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
     ctx.font = 'bold 20px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(b.name, b.x + b.w / 2, b.y + b.h / 2);
   }
 
-  // 탈출 구역
+  // 탈출구
   for (const z of EXTRACT_ZONES) {
-    ctx.fillStyle = 'rgba(16, 185, 129, 0.25)';
+    ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
     ctx.fillRect(z.x, z.y, z.w, z.h);
-    ctx.strokeStyle = '#34d399';
+    ctx.strokeStyle = '#10b981';
     ctx.lineWidth = 3;
     ctx.strokeRect(z.x, z.y, z.w, z.h);
-    ctx.fillStyle = '#a7f3d0';
+    ctx.fillStyle = '#6ee7b7';
     ctx.font = 'bold 14px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('🚁 EXIT (탈출구)', z.x + z.w / 2, z.y + z.h / 2);
   }
 
-  // 벽체
-  ctx.fillStyle = '#0f172a';
+  // 콘크리트 벽체
+  ctx.fillStyle = '#070a0f';
   for (const w of WALLS) ctx.fillRect(w.x, w.y, w.w, w.h);
 
-  // 파밍 상자
+  // 보급 상자
   for (const c of chests) {
-    ctx.fillStyle = c.opened ? '#475569' : '#d97706';
+    ctx.fillStyle = c.opened ? '#334155' : '#b45309';
     ctx.fillRect(c.x - 16, c.y - 16, 32, 32);
-    ctx.strokeStyle = c.opened ? '#64748b' : '#fef08a';
+    ctx.strokeStyle = c.opened ? '#475569' : '#fbbf24';
     ctx.lineWidth = 2;
     ctx.strokeRect(c.x - 16, c.y - 16, 32, 32);
   }
 
-  // 바닥에 버려진 아이템
+  // 바닥 드랍 아이템 (희귀도 색상 표시)
   for (const g of groundItems) {
+    const col = g.rarity === 'legendary' ? '#f59e0b' : g.rarity === 'mythic' ? '#ef4444' : g.rarity === 'epic' ? '#a855f7' : g.rarity === 'superrare' ? '#38bdf8' : '#94a3b8';
     ctx.beginPath(); ctx.arc(g.x, g.y, 9, 0, Math.PI * 2);
-    ctx.fillStyle = '#38bdf8'; ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = col; ctx.fill();
+    ctx.fillStyle = col; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
     ctx.fillText(g.name, g.x, g.y - 12);
   }
 
-  // 좀비 렌더링
+  // 시야 내 좀비 + 체력바 렌더링
   for (const z of zombies) {
+    if (!isPointVisible(z.x, z.y, stats.visionDist)) continue;
     drawDuckCharacter(ctx, z.x, z.y, z.angle, null, true);
+    drawOverheadBar(ctx, z.x, z.y, z.name, z.hp, z.maxHp, '#fca5a5');
   }
 
-  // 다른 플레이어 렌더링 (부쉬 숨음 처리)
+  // 시야 내 다른 플레이어 + 체력바 렌더링
   for (const op of Object.values(otherPlayers)) {
-    if (op.hiddenInBush) continue;
-    drawDuckCharacter(ctx, op.x, op.y, op.angle, op.skin, false, op.wType, op.armorLvl);
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(op.name, op.x, op.y - 24);
+    if (op.hiddenInBush || !isPointVisible(op.x, op.y, stats.visionDist)) continue;
+    drawDuckCharacter(ctx, op.x, op.y, op.angle, op.skin, false, op.wType, op.armorLvl, false);
+    drawOverheadBar(ctx, op.x, op.y, op.name, op.hp ?? 100, op.maxHp ?? 100, '#f8fafc');
   }
 
-  // 내 오리 렌더링
+  // 내 오리 + 체력바 렌더링
   const inBush = BUSHES.some(b => Math.hypot(player.x - b.x, player.y - b.y) < b.r - 10);
   ctx.globalAlpha = inBush ? 0.45 : 1.0;
-  drawDuckCharacter(ctx, player.x, player.y, player.angle, currentUser.skin, false, player.equip.weapon?.wType, player.equip.armor?.lvl || 0);
+  drawDuckCharacter(ctx, player.x, player.y, player.angle, currentUser.skin, false, player.equip.weapon?.wType, player.equip.armor?.lvl || 0, player.muzzleTimer > 0);
   ctx.globalAlpha = 1.0;
-
-  ctx.fillStyle = '#facc15'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText(currentUser.username, player.x, player.y - 24);
+  drawOverheadBar(ctx, player.x, player.y, currentUser.username, player.hp, stats.maxHp, '#fbbf24');
 
   // 총알 & 투척물
   ctx.fillStyle = '#fef08a';
-  for (const b of bullets) { ctx.beginPath(); ctx.arc(b.x, b.y, 4, 0, Math.PI * 2); ctx.fill(); }
-  ctx.fillStyle = '#1e293b';
+  for (const b of bullets) { ctx.beginPath(); ctx.arc(b.x, b.y, 3.8, 0, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = '#0f172a';
   for (const g of grenades) { ctx.beginPath(); ctx.arc(g.x, g.y, 6, 0, Math.PI * 2); ctx.fill(); }
 
-  // 부쉬 (캐릭터 위 레이어에 반투명 렌더링하여 은신감 부여)
+  // 은신 부쉬
   for (const b of BUSHES) {
     ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(22, 101, 52, 0.78)'; ctx.fill();
+    ctx.fillStyle = 'rgba(20, 83, 45, 0.78)'; ctx.fill();
   }
 
-  // 연막탄 연기
+  // 연막 연기
   for (const s of smokes) {
     if (s.timer <= 0) {
       ctx.beginPath(); ctx.arc(s.x, s.y, 120, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(203, 213, 225, 0.85)'; ctx.fill();
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.88)'; ctx.fill();
     }
   }
 
-  // 해킹/탈출 진행 게이지
+  // 해킹 / 탈출 진행 바
   if (player.hackProgress > 0 || player.extractProgress > 0) {
     const p = Math.max(player.hackProgress, player.extractProgress);
-    ctx.fillStyle = '#0f172a'; ctx.fillRect(player.x - 35, player.y + 24, 70, 8);
-    ctx.fillStyle = player.hackProgress > 0 ? '#facc15' : '#10b981';
-    ctx.fillRect(player.x - 35, player.y + 24, 70 * p, 8);
+    ctx.fillStyle = '#090d16'; ctx.fillRect(player.x - 35, player.y + 25, 70, 8);
+    ctx.fillStyle = player.hackProgress > 0 ? '#f59e0b' : '#10b981';
+    ctx.fillRect(player.x - 35, player.y + 25, 70 * p, 8);
   }
 
   ctx.restore();
 
-  // 우측 하단 미니맵
+  // 전방 원뿔 시야(Fog of War) 어둠 마스크 적용
+  const sx = player.x - camX;
+  const sy = player.y - camY;
+  fogCtx.globalCompositeOperation = 'source-over';
+  fogCtx.fillStyle = 'rgba(6, 9, 14, 0.84)';
+  fogCtx.fillRect(0, 0, fogCanvas.width, fogCanvas.height);
+
+  fogCtx.globalCompositeOperation = 'destination-out';
+  // 1) 캐릭터 바로 주변 근접 시야 원
+  const nearGrad = fogCtx.createRadialGradient(sx, sy, 40, sx, sy, 125);
+  nearGrad.addColorStop(0, 'rgba(0,0,0,1)');
+  nearGrad.addColorStop(1, 'rgba(0,0,0,0)');
+  fogCtx.fillStyle = nearGrad;
+  fogCtx.beginPath(); fogCtx.arc(sx, sy, 125, 0, Math.PI * 2); fogCtx.fill();
+
+  // 2) 보는 방향 부채꼴 시야
+  const coneGrad = fogCtx.createRadialGradient(sx, sy, 60, sx, sy, stats.visionDist);
+  coneGrad.addColorStop(0, 'rgba(0,0,0,1)');
+  coneGrad.addColorStop(0.8, 'rgba(0,0,0,0.92)');
+  coneGrad.addColorStop(1, 'rgba(0,0,0,0)');
+  fogCtx.fillStyle = coneGrad;
+  fogCtx.beginPath();
+  fogCtx.moveTo(sx, sy);
+  fogCtx.arc(sx, sy, stats.visionDist, player.angle - 0.92, player.angle + 0.92);
+  fogCtx.closePath();
+  fogCtx.fill();
+
+  ctx.drawImage(fogCanvas, 0, 0);
+
+  // 우측 하단 전술 미니맵
   const mmW = 160, mmH = 125, mmX = canvas.width - mmW - 14, mmY = canvas.height - mmH - 42;
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+  ctx.fillStyle = 'rgba(11, 15, 23, 0.9)';
   ctx.fillRect(mmX, mmY, mmW, mmH);
-  ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5; ctx.strokeRect(mmX, mmY, mmW, mmH);
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; ctx.strokeRect(mmX, mmY, mmW, mmH);
   BUILDINGS.forEach(b => {
     ctx.fillStyle = b.color;
     ctx.fillRect(mmX + (b.x / MAP_W) * mmW, mmY + (b.y / MAP_H) * mmH, (b.w / MAP_W) * mmW, (b.h / MAP_H) * mmH);
@@ -1342,7 +1521,7 @@ function render() {
     ctx.fillStyle = '#10b981';
     ctx.fillRect(mmX + (z.x / MAP_W) * mmW, mmY + (z.y / MAP_H) * mmH, 6, 6);
   });
-  ctx.fillStyle = '#facc15';
+  ctx.fillStyle = '#f59e0b';
   ctx.beginPath(); ctx.arc(mmX + (player.x / MAP_W) * mmW, mmY + (player.y / MAP_H) * mmH, 3.5, 0, Math.PI * 2); ctx.fill();
 }
 </script>
