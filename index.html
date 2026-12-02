@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ESCAPE FROM DUCKOV III : APOCALYPSE CITY 3D</title>
+<title>ESCAPE FROM DUCKOV IV : MANHATTAN 3D</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif; user-select: none; }
-  body { background: #05070b; color: #e2e8f0; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; }
+  body { background: #04060a; color: #e2e8f0; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; }
   
-  .screen { width: 1140px; height: 720px; background: #11161f; border: 2px solid #283242; border-radius: 10px; box-shadow: 0 25px 60px rgba(0,0,0,0.9); position: relative; overflow: hidden; }
+  .screen { width: 1180px; height: 740px; background: #0f141d; border: 2px solid #283242; border-radius: 10px; box-shadow: 0 25px 60px rgba(0,0,0,0.92); position: relative; overflow: hidden; }
   .hidden { display: none !important; }
 
   /* 로그인 & 커스터마이징 */
-  #auth-overlay { position: absolute; inset: 0; background: rgba(5, 7, 11, 0.96); z-index: 40; display: flex; justify-content: center; align-items: center; }
+  #auth-overlay { position: absolute; inset: 0; background: rgba(4, 6, 10, 0.96); z-index: 40; display: flex; justify-content: center; align-items: center; }
   .auth-card { width: 700px; background: #161d29; border: 1px solid #334155; border-radius: 10px; padding: 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
   .auth-left, .auth-right { display: flex; flex-direction: column; gap: 11px; }
   .auth-card h2 { font-size: 20px; color: #f59e0b; }
@@ -25,63 +25,77 @@
   select { width: 100%; padding: 8px; border-radius: 5px; background: #0b0f17; color: #fff; border: 1px solid #334155; font-size: 13px; }
 
   /* 로비 화면 */
-  #lobby-screen { height: 100%; padding: 18px 22px; display: flex; flex-direction: column; justify-content: space-between; background: radial-gradient(circle at top right, #1b2434 0%, #0b0f17 75%); }
-  .lobby-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #283242; padding-bottom: 10px; }
-  .title { font-size: 22px; font-weight: 900; color: #f59e0b; letter-spacing: 0.4px; }
-  .subtitle { font-size: 11.5px; color: #94a3b8; margin-top: 2px; }
+  #lobby-screen { height: 100%; padding: 16px 20px; display: flex; flex-direction: column; justify-content: space-between; background: radial-gradient(circle at top right, #1b2434 0%, #0a0e16 75%); }
+  .lobby-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #283242; padding-bottom: 9px; }
+  .title { font-size: 21px; font-weight: 900; color: #f59e0b; }
+  .subtitle { font-size: 11px; color: #94a3b8; margin-top: 2px; }
   .header-right { display: flex; align-items: center; gap: 10px; }
-  .money-box { background: #090d16; padding: 7px 14px; border-radius: 6px; border: 1px solid #d97706; font-size: 17px; font-weight: 800; color: #fbbf24; }
-  .btn-logout { background: #283242; color: #cbd5e1; padding: 8px 12px; font-size: 12px; }
+  .money-box { background: #090d16; padding: 6px 14px; border-radius: 6px; border: 1px solid #d97706; font-size: 16px; font-weight: 800; color: #fbbf24; }
+  .btn-logout { background: #283242; color: #cbd5e1; padding: 7px 11px; font-size: 11.5px; }
 
-  .lobby-body { display: grid; grid-template-columns: 0.95fr 1.35fr 1.05fr; gap: 14px; margin: 12px 0; flex: 1; min-height: 0; }
-  .panel { background: rgba(11, 15, 23, 0.88); border-radius: 8px; padding: 13px; border: 1px solid #283242; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
-  .panel h3 { font-size: 13.5px; color: #f8fafc; border-bottom: 1px solid #1e293b; padding-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+  .lobby-body { display: grid; grid-template-columns: 1.15fr 1.1fr 0.95fr; gap: 12px; margin: 10px 0; flex: 1; min-height: 0; }
+  .panel { background: rgba(11, 15, 23, 0.9); border-radius: 8px; padding: 12px; border: 1px solid #283242; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+  .panel h3 { font-size: 13px; color: #f8fafc; border-bottom: 1px solid #1e293b; padding-bottom: 5px; display: flex; justify-content: space-between; align-items: center; }
 
   label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 3px; }
-  input[type="text"], input[type="password"], input[type="number"] { width: 100%; padding: 8px 10px; border-radius: 5px; border: 1px solid #334155; background: #090d16; color: #fff; font-size: 13px; outline: none; }
-  input:focus { border-color: #f59e0b; }
+  input[type="text"], input[type="password"], input[type="number"] { width: 100%; padding: 7px 9px; border-radius: 5px; border: 1px solid #334155; background: #090d16; color: #fff; font-size: 12.5px; outline: none; }
 
-  .upg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-  .upgrade-item { display: flex; flex-direction: column; justify-content: space-between; background: #161d29; padding: 8px 9px; border-radius: 6px; border: 1px solid #283242; gap: 5px; }
+  /* 로비 장비 장착 & 가방/보관함 관리 */
+  .loadout-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .slot-box { background: #161d29; border: 1px solid #334155; border-radius: 6px; padding: 7px; font-size: 11px; }
+  .slot-box b { display: block; color: #facc15; margin-top: 2px; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .storage-split { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: 1; min-height: 180px; }
+  .storage-col { background: #090d16; border: 1px solid #283242; border-radius: 6px; padding: 7px; display: flex; flex-direction: column; gap: 5px; overflow-y: auto; }
+  .storage-title { font-size: 11px; font-weight: 800; color: #38bdf8; border-bottom: 1px solid #1e293b; padding-bottom: 4px; display: flex; justify-content: space-between; }
+  .mini-item { background: #161d29; padding: 6px; border-radius: 4px; border-left: 3px solid #94a3b8; font-size: 11px; display: flex; flex-direction: column; gap: 4px; }
+  .mini-btns { display: flex; gap: 3px; flex-wrap: wrap; }
+  .btn-xs { padding: 3px 6px; font-size: 10px; border-radius: 3px; }
+
+  /* 업그레이드 그리드 */
+  .upg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .upgrade-item { display: flex; flex-direction: column; justify-content: space-between; background: #161d29; padding: 7px 8px; border-radius: 6px; border: 1px solid #283242; gap: 4px; }
   .upg-top { display: flex; justify-content: space-between; align-items: center; }
-  .upg-name { font-weight: 700; font-size: 11.5px; color: #f1f5f9; }
-  .upg-lvl { font-size: 11px; color: #f59e0b; font-weight: 800; }
-  .upg-desc { font-size: 10.5px; color: #94a3b8; }
+  .upg-name { font-weight: 700; font-size: 11px; color: #f1f5f9; }
+  .upg-lvl { font-size: 10.5px; color: #f59e0b; font-weight: 800; }
+  .upg-desc { font-size: 10px; color: #94a3b8; }
 
-  /* 도박 홀짝 & 룰렛 카드 */
-  .casino-box { background: #161d29; border: 1px solid #334155; border-radius: 7px; padding: 10px; display: flex; flex-direction: column; gap: 7px; }
-  .bet-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
-  .btn-odd { background: #2563eb; color: #fff; padding: 7px; font-size: 12px; }
-  .btn-even { background: #dc2626; color: #fff; padding: 7px; font-size: 12px; }
-  .btn-roulette { width: 100%; background: linear-gradient(90deg, #d97706, #f59e0b); color: #090d16; padding: 9px; font-size: 12.5px; font-weight: 900; }
-  .btn-roulette:disabled { background: #1e293b; color: #475569; cursor: not-allowed; }
-  .casino-log { font-size: 11px; color: #fbbf24; min-height: 16px; text-align: center; font-weight: 700; }
+  /* 주사위 & 회전 룰렛 연출 */
+  .casino-box { background: #161d29; border: 1px solid #334155; border-radius: 7px; padding: 9px; display: flex; flex-direction: column; gap: 6px; }
+  .dice-stage { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .dice-cube { width: 44px; height: 44px; background: #f8fafc; color: #090d16; border-radius: 8px; display: flex; justify-content: center; align-items: center; font-size: 22px; font-weight: 900; box-shadow: inset 0 -3px 0 #cbd5e1, 0 4px 10px rgba(0,0,0,0.5); transition: transform 0.1s; }
+  .dice-rolling { animation: diceRoll 0.14s infinite linear; background: #fef08a; }
+  @keyframes diceRoll {
+    0% { transform: rotate(0deg) scale(1.08); }
+    50% { transform: rotate(180deg) scale(0.95); }
+    100% { transform: rotate(360deg) scale(1.08); }
+  }
+  .roulette-stage { display: flex; align-items: center; gap: 10px; }
+  .casino-log { font-size: 10.5px; color: #fbbf24; min-height: 15px; font-weight: 700; }
 
   button { cursor: pointer; border: none; border-radius: 5px; font-weight: 700; transition: 0.15s; }
   .btn-primary { width: 100%; padding: 11px; background: #f59e0b; color: #090d16; font-size: 14px; font-weight: 900; }
-  .btn-upg { width: 100%; background: #2563eb; color: white; padding: 5px 8px; font-size: 11px; }
+  .btn-upg { width: 100%; background: #2563eb; color: white; padding: 4px 6px; font-size: 10.5px; }
   .btn-upg:disabled { background: #1e293b; color: #475569; cursor: not-allowed; }
-  .btn-start { width: 100%; padding: 13px; font-size: 16px; background: #10b981; color: #042f2e; font-weight: 900; }
+  .btn-start { width: 100%; padding: 12px; font-size: 15px; background: #10b981; color: #042f2e; font-weight: 900; }
   .btn-start:hover { background: #34d399; }
 
-  .rank-list { display: flex; flex-direction: column; gap: 5px; }
-  .rank-row { display: flex; justify-content: space-between; align-items: center; background: #161d29; padding: 6px 9px; border-radius: 5px; font-size: 11.5px; border: 1px solid #283242; }
-  .rank-1 { border-left: 3px solid #f59e0b; }
+  .rank-list { display: flex; flex-direction: column; gap: 4px; }
+  .rank-row { display: flex; justify-content: space-between; align-items: center; background: #161d29; padding: 5px 8px; border-radius: 4px; font-size: 11px; border: 1px solid #283242; }
 
-  .badges { display: flex; gap: 6px; margin-top: 3px; }
-  .status-badge { font-size: 10.5px; padding: 2px 8px; border-radius: 4px; }
+  .badges { display: flex; gap: 6px; margin-top: 2px; }
+  .status-badge { font-size: 10px; padding: 2px 7px; border-radius: 4px; }
   .online { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid #059669; }
   .offline { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid #d97706; }
 
   /* 인게임 HUD & 모달 */
   #game-screen { position: relative; height: 100%; }
-  canvas { display: block; background: #0b0e14; cursor: crosshair; }
-  .hud-top-left { position: absolute; top: 12px; left: 14px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
-  .hud-pill { background: rgba(11, 15, 23, 0.9); border: 1px solid #283242; padding: 7px 13px; border-radius: 6px; font-size: 12.5px; font-weight: 700; display: flex; gap: 13px; align-items: center; }
+  canvas { display: block; background: #0a0d14; cursor: crosshair; }
+  .hud-top-left { position: absolute; top: 12px; left: 14px; display: flex; flex-direction: column; gap: 7px; pointer-events: none; }
+  .hud-pill { background: rgba(11, 15, 23, 0.92); border: 1px solid #283242; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; display: flex; gap: 12px; align-items: center; }
   .hud-bottom { position: absolute; bottom: 12px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
-  .controls-hint { background: rgba(11, 15, 23, 0.88); border: 1px solid #283242; padding: 6px 12px; border-radius: 5px; font-size: 11px; color: #cbd5e1; }
+  .controls-hint { background: rgba(11, 15, 23, 0.88); border: 1px solid #283242; padding: 6px 11px; border-radius: 5px; font-size: 11px; color: #cbd5e1; }
 
-  .overlay-modal { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(15, 20, 29, 0.97); border: 2px solid #334155; border-radius: 10px; padding: 18px; z-index: 20; min-width: 470px; box-shadow: 0 20px 50px rgba(0,0,0,0.9); }
+  .overlay-modal { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(15, 20, 29, 0.97); border: 2px solid #334155; border-radius: 10px; padding: 18px; z-index: 20; min-width: 480px; box-shadow: 0 20px 50px rgba(0,0,0,0.9); }
   .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #283242; padding-bottom: 9px; margin-bottom: 10px; }
   .item-grid { display: flex; flex-direction: column; gap: 7px; max-height: 290px; overflow-y: auto; }
   .item-card { display: flex; justify-content: space-between; align-items: center; background: #161d29; padding: 8px 11px; border-radius: 6px; border-left: 4px solid #94a3b8; }
@@ -102,9 +116,10 @@
   .btn-take { background: #10b981; color: #042f2e; }
   .btn-equip { background: #38bdf8; color: #090d16; }
   .btn-drop { background: #dc2626; color: #fff; }
+  .btn-sell { background: #f59e0b; color: #090d16; }
   .equip-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: #090d16; border: 1px solid #283242; padding: 9px; border-radius: 6px; margin-bottom: 10px; font-size: 11.5px; }
 
-  #result-modal { position: absolute; inset: 0; background: rgba(5, 7, 11, 0.92); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; z-index: 30; }
+  #result-modal { position: absolute; inset: 0; background: rgba(4, 6, 10, 0.92); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; z-index: 30; }
   #result-title { font-size: 32px; font-weight: 900; }
   .btn-lobby { padding: 12px 28px; font-size: 15px; background: #f59e0b; color: #090d16; }
 </style>
@@ -116,11 +131,11 @@
   <div id="auth-overlay">
     <div class="auth-card">
       <div class="auth-left">
-        <h2>🦆 DUCKOV III : 아포칼립스</h2>
-        <p>모든 플레이어가 하나의 통합 도시 서버에서 실시간으로 만납니다.<br>신규 요원은 오른쪽에서 오리를 커스터마이징한 뒤 입장하세요.</p>
+        <h2>🦆 DUCKOV IV : MANHATTAN 3D</h2>
+        <p>뉴욕 맨해튼 격자형 아포칼립스 도시를 탐험하는 쿼터뷰 3D 탈출 슈터입니다.<br>기존 요원은 로그인, 신규 요원은 오리 외형을 선택해 등록하세요.</p>
         <div>
           <label>코드네임 (닉네임)</label>
-          <input type="text" id="login-name" maxlength="12" placeholder="예: 덕코프헌터">
+          <input type="text" id="login-name" maxlength="12" placeholder="예: 맨해튼오리">
         </div>
         <div>
           <label>비밀번호</label>
@@ -133,10 +148,10 @@
       <div class="auth-right">
         <div class="preview-box">
           <canvas id="duckPreview" width="130" height="130"></canvas>
-          <span style="font-size:11px; color:#94a3b8;">3D 전술 오리 커스터마이징</span>
+          <span style="font-size:11px; color:#94a3b8;">쿼터뷰 3D 전술 오리 커스터마이징</span>
         </div>
         <div>
-          <label>깃털 색상</label>
+          <label>깃털 위장색</label>
           <div class="color-row" id="body-colors"></div>
         </div>
         <div>
@@ -157,14 +172,14 @@
     </div>
   </div>
 
-  <!-- 1. 로비 화면 -->
+  <!-- 1. 로비 화면 (은신처 & 가방/보관함 & 미니게임) -->
   <div id="lobby-screen">
     <div class="lobby-header">
       <div>
-        <div class="title">ESCAPE FROM DUCKOV III : APOCALYPSE CITY 3D</div>
-        <div class="subtitle">작전 요원: <b id="ui-username" style="color:#f59e0b;">요원</b> | 통합 도시 서버 가동 중 (탈출구는 투입 1분 후 개방됩니다)</div>
+        <div class="title">ESCAPE FROM DUCKOV IV : MANHATTAN 3D</div>
+        <div class="subtitle">작전 요원: <b id="ui-username" style="color:#f59e0b;">요원</b> | 36개 맨해튼 도시 블록 · 공용 탄약 파밍 · 탈출 1분 후 개방</div>
         <div class="badges">
-          <span id="net-status" class="status-badge offline">🔄 통합 서버 연결 중...</span>
+          <span id="net-status" class="status-badge offline">🔄 통합 도시 서버 연결 중...</span>
           <span id="db-status" class="status-badge offline">☁️ 클라우드 동기화 대기</span>
         </div>
       </div>
@@ -175,35 +190,42 @@
     </div>
 
     <div class="lobby-body">
-      <!-- 좌측: 스폰 구역 선택 & 출격 -->
+      <!-- 좌측: 출격 장비 슬롯 + 가방/보관함 분리 관리 -->
       <div class="panel">
-        <h3>🚁 작전 투입 및 스폰 선택</h3>
-        <div>
-          <label>강하 스폰 구역 선택</label>
-          <select id="spawn-select">
-            <option value="0">북서부 주거 블록 (병원·주택 인접)</option>
-            <option value="1">북동부 농장 외곽 (농가 창고 인접)</option>
-            <option value="2">남서부 폐허 도로 (남부 농가 인접)</option>
-            <option value="3">남동부 상업 지구 (동부 주택가 인접)</option>
-          </select>
+        <h3>🎒 출격 장비 & 가방 / 보관함 관리</h3>
+        
+        <div class="loadout-slots">
+          <div class="slot-box">🔫 주무기 <b id="lobby-eq-weapon">PM 권총</b><button class="btn-xs btn-drop" style="margin-top:3px;" onclick="unequipToStash('weapon')">해제</button></div>
+          <div class="slot-box">🪖 방탄모 <b id="lobby-eq-helmet">없음</b><button class="btn-xs btn-drop" style="margin-top:3px;" onclick="unequipToStash('helmet')">해제</button></div>
+          <div class="slot-box">🦺 방탄복 <b id="lobby-eq-armor">없음</b><button class="btn-xs btn-drop" style="margin-top:3px;" onclick="unequipToStash('armor')">해제</button></div>
         </div>
 
-        <div id="stash-preview" style="font-size:11.5px; color:#38bdf8; background:#161d29; padding:8px 10px; border-radius:6px; border:1px solid #283242;">
-          🎒 보관함 장비: 기본 PM 권총 (룰렛 획득 시 자동 장착)
+        <div class="storage-split">
+          <div class="storage-col">
+            <div class="storage-title"><span>🎒 출격 가방</span><span id="lobby-bag-cnt">0/6</span></div>
+            <div id="lobby-bag-list"></div>
+          </div>
+          <div class="storage-col">
+            <div class="storage-title"><span>📦 은신처 보관함</span><span id="lobby-stash-cnt">0/30</span></div>
+            <div id="lobby-stash-list"></div>
+          </div>
         </div>
 
-        <div style="font-size:11px; color:#cbd5e1; line-height:1.55; background:#161d29; padding:9px; border-radius:6px; border:1px solid #283242;">
-          • <b>탈출 규칙:</b> 투입 후 <b>60초 뒤</b> 탈출구 개방!<br>
-          • <b>상자 리필:</b> 열린 상자는 <b>90초 후</b> 새 템으로 리스폰<br>
-          • <b>조작:</b> WASD 이동 | 좌클릭 사격 | <kbd>R</kbd> 장전 | <kbd>B</kbd> 가방(버리기) | <kbd>F</kbd> 줍기
-        </div>
-
-        <div style="margin-top:auto;">
-          <button class="btn-start" onclick="startGame()">▶ 통합 도시 서버 출격</button>
+        <div style="display:grid; grid-template-columns: 1fr 1.1fr; gap:6px; align-items:end;">
+          <div>
+            <label>맨해튼 강하 구역</label>
+            <select id="spawn-select">
+              <option value="0">1st Ave & 1st St (북서부 병원가)</option>
+              <option value="1">7th Ave & 1st St (북동부 농장지구)</option>
+              <option value="2">1st Ave & 7th St (남서부 주거블록)</option>
+              <option value="3">7th Ave & 7th St (남동부 상업지구)</option>
+            </select>
+          </div>
+          <button class="btn-start" onclick="startGame()">▶ 맨해튼 도시 출격</button>
         </div>
       </div>
 
-      <!-- 중앙: 은신처 영구 업그레이드 -->
+      <!-- 중앙: 은신처 영구 업그레이드 + 랭킹 -->
       <div class="panel">
         <h3>🛠️ 은신처 영구 업그레이드</h3>
         <div class="upg-grid">
@@ -224,7 +246,7 @@
           </div>
           <div class="upgrade-item">
             <div class="upg-top"><span class="upg-name">전술 야간투시경</span><span class="upg-lvl">Lv.<span id="lvl-vision">1</span></span></div>
-            <div class="upg-desc">시야 거리 (<span id="val-vision">540</span>m)</div>
+            <div class="upg-desc">시야 거리 (<span id="val-vision">560</span>m)</div>
             <button class="btn-upg" id="btn-upg-vision" onclick="buyUpgrade('vision')">140 G</button>
           </div>
           <div class="upgrade-item">
@@ -238,43 +260,51 @@
             <button class="btn-upg" id="btn-upg-dmg" onclick="buyUpgrade('dmg')">180 G</button>
           </div>
         </div>
+
+        <h3 style="margin-top:4px;">🏆 맨해튼 부호 랭킹 TOP 5 <button class="btn-xs" style="background:#283242; color:#fff;" onclick="loadLeaderboard()">갱신</button></h3>
+        <div class="rank-list" id="rank-list"></div>
       </div>
 
-      <!-- 우측: 암시장 도박(홀짝 & 룰렛) + 랭킹 -->
+      <!-- 우측: 실제 주사위 홀짝 & 회전 룰렛 -->
       <div class="panel">
-        <h3>🎰 암시장 미니게임 & 랭킹</h3>
+        <h3>🎰 암시장 카지노 & 보급 룰렛</h3>
         
-        <!-- 홀짝 도박 -->
+        <!-- 3D 주사위 홀짝 -->
         <div class="casino-box">
-          <div style="font-size:12px; font-weight:800; color:#facc15;">🎲 골드 홀짝 베팅 (적중 시 2배)</div>
-          <div class="bet-row">
-            <input type="number" id="bet-amount" min="10" step="10" value="50" placeholder="베팅액">
-            <button class="btn-odd" onclick="playOddEven('odd')">홀 (ODD)</button>
-            <button class="btn-even" onclick="playOddEven('even')">짝 (EVEN)</button>
+          <div style="font-size:12px; font-weight:800; color:#facc15;">🎲 3D 주사위 홀짝 베팅 (2배 배당)</div>
+          <div class="dice-stage">
+            <div class="dice-cube" id="dice-cube">🎲</div>
+            <div style="flex:1; display:flex; flex-direction:column; gap:5px;">
+              <input type="number" id="bet-amount" min="10" step="10" value="50" placeholder="베팅 골드">
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px;">
+                <button id="btn-odd" style="background:#2563eb; color:#fff; padding:6px; font-size:11.5px;" onclick="rollDiceOddEven('odd')">홀 (ODD)</button>
+                <button id="btn-even" style="background:#dc2626; color:#fff; padding:6px; font-size:11.5px;" onclick="rollDiceOddEven('even')">짝 (EVEN)</button>
+              </div>
+            </div>
           </div>
-          <div class="casino-log" id="casino-log">골드를 걸고 홀/짝을 선택하세요!</div>
+          <div class="casino-log" id="casino-log">골드를 걸고 홀 또는 짝을 선택하세요!</div>
         </div>
 
-        <!-- 아이템 랜덤 룰렛 -->
-        <div class="casino-box">
-          <div style="font-size:12px; font-weight:800; color:#38bdf8;">🎡 보급품 랜덤 룰렛 (희귀 확률 극악)</div>
-          <button class="btn-roulette" id="btn-roulette" onclick="spinItemRoulette()">1회 돌리기 (200 G)</button>
-          <div class="casino-log" id="roulette-log">당첨 장비는 다음 출격 시 자동 장착됩니다.</div>
+        <!-- 회전 원판 룰렛 -->
+        <div class="casino-box" style="flex:1; justify-content:space-between;">
+          <div style="font-size:12px; font-weight:800; color:#38bdf8;">🎡 보급품 랜덤 룰렛 (1회 200 G)</div>
+          <div class="roulette-stage">
+            <canvas id="rouletteCanvas" width="136" height="136"></canvas>
+            <div style="flex:1; display:flex; flex-direction:column; gap:6px; font-size:10.5px; color:#94a3b8;">
+              <div>• <span class="tag-common">일반</span> / <span class="tag-superrare">초희귀</span> / <span class="tag-epic">에픽</span> / <span class="tag-mythic">신화</span> / <span class="tag-legendary">레전더리</span></div>
+              <div>• 당첨 아이템은 <b>보관함</b>으로 즉시 지급됩니다.</div>
+              <button id="btn-roulette" style="background:linear-gradient(90deg,#d97706,#f59e0b); color:#090d16; padding:9px; font-size:12px; font-weight:900;" onclick="spinWheelRoulette()">SPIN (200 G)</button>
+            </div>
+          </div>
+          <div class="casino-log" id="roulette-log">스핀 버튼을 눌러 룰렛을 돌리세요!</div>
         </div>
-
-        <!-- TOP 5 랭킹 -->
-        <div style="font-size:12px; font-weight:700; color:#cbd5e1; margin-top:2px; display:flex; justify-content:space-between;">
-          <span>🏆 부호 랭킹 TOP 5</span>
-          <span style="cursor:pointer; color:#38bdf8;" onclick="loadLeaderboard()">[갱신]</span>
-        </div>
-        <div class="rank-list" id="rank-list"></div>
       </div>
     </div>
   </div>
 
   <!-- 2. 인게임 화면 -->
   <div id="game-screen" class="hidden">
-    <canvas id="gameCanvas" width="1140" height="720"></canvas>
+    <canvas id="gameCanvas" width="1180" height="740"></canvas>
     
     <!-- 좌측 상단 상태 HUD -->
     <div class="hud-top-left">
@@ -282,7 +312,7 @@
         <span>❤️ <b id="hud-hp" style="color:#f87171;">100/100</b></span>
         <span>🛡️ <b id="hud-armor" style="color:#38bdf8;">0%</b></span>
         <span>🔫 <b id="hud-weapon" style="color:#fbbf24;">PM 권총</b></span>
-        <span>🔸 탄약: <b id="hud-ammo" style="color:#fef08a;">8 / ∞</b></span>
+        <span>🔸 탄창: <b id="hud-ammo" style="color:#fef08a;">8 / 0</b></span>
       </div>
       <div class="hud-pill">
         <span>🎒 가방(<kbd>B</kbd>): <b id="hud-bag" style="color:#34d399;">0/6</b></span>
@@ -292,8 +322,8 @@
     </div>
 
     <div class="hud-bottom">
-      <div class="controls-hint">WASD 이동 | 좌클릭 사격 | R 재장전 | E/Space 상자열기 | F 바닥템 줍기 | B 인벤토리(버리기) | G 수류탄 | Q 연막 | H 회복</div>
-      <div class="controls-hint" id="hud-zone-name">구역: 아포칼립스 외곽</div>
+      <div class="controls-hint">WASD 이동 | 좌클릭 사격 | R 재장전(공용탄약 소모) | E/Space 상자열기 | F 바닥템 줍기 | B 가방(버리기) | G 수류탄 | Q 연막 | H 회복</div>
+      <div class="controls-hint" id="hud-zone-name">구역: 맨해튼 다운타운</div>
     </div>
 
     <!-- 상자 루팅 선택 팝업 -->
@@ -322,7 +352,7 @@
     <!-- 결과 모달 -->
     <div id="result-modal" class="hidden">
       <div id="result-title">탈출 성공!</div>
-      <div id="result-desc" style="color:#cbd5e1; font-size:15px;">전리품을 정산했습니다.</div>
+      <div id="result-desc" style="color:#cbd5e1; font-size:15px;">전리품을 은신처로 가져왔습니다.</div>
       <button class="btn-lobby" onclick="returnToLobby()">은신처로 복귀</button>
     </div>
   </div>
@@ -340,8 +370,27 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 /** =================================================================
- *  2. 3D 입체 탑뷰 덕코프 캐릭터 & 환경 렌더링 헬퍼
+ *  2. 쿼터뷰(Isometric 3D) 좌표 투영 및 3D 오리 렌더링
  * ================================================================= */
+// 월드 평면 좌표 (wx, wy) <-> 화면 쿼터뷰 아이소메트릭 좌표 변환
+function worldToIso(wx, wy, camX, camY) {
+  const dx = wx - camX;
+  const dy = wy - camY;
+  return {
+    x: canvas.width / 2 + (dx - dy) * 0.78,
+    y: canvas.height / 2 + (dx + dy) * 0.44
+  };
+}
+
+function isoToWorld(sx, sy, camX, camY) {
+  const ix = (sx - canvas.width / 2) / 0.78;
+  const iy = (sy - canvas.height / 2) / 0.44;
+  return {
+    x: camX + (ix + iy) / 2,
+    y: camY + (iy - ix) / 2
+  };
+}
+
 const BODY_PALETTE = ['#facc15', '#f8fafc', '#94a3b8', '#78350f', '#38bdf8', '#4ade80', '#f472b6'];
 const BEAK_PALETTE = ['#f97316', '#eab308', '#ef4444', '#1e293b'];
 let customSkin = { body: '#facc15', beak: '#f97316', hat: 'none' };
@@ -360,7 +409,6 @@ function initCustomizer() {
     };
     bDiv.appendChild(el);
   });
-
   const kDiv = document.getElementById('beak-colors');
   BEAK_PALETTE.forEach(c => {
     const el = document.createElement('div');
@@ -377,191 +425,192 @@ function initCustomizer() {
   drawPreview();
 }
 
-// 3D 입체감(높이 Z-오프셋 & 그림자)이 적용된 덕코프 오리 렌더링
-function drawDuck3D(ctx, x, y, angle, skin, isZombie = false, weaponType = 'pistol', armorLevel = 0, muzzleFlash = false) {
-  // 1. 지면 그림자 (3D 깊이감)
+// 쿼터뷰 3D 입체 덕코프 오리 렌더링
+function drawDuckIso3D(ctx, sx, sy, worldAngle, skin, isZombie = false, weaponType = 'pistol', armorLevel = 0, muzzleFlash = false) {
+  // 월드 각도를 쿼터뷰 화면 각도로 변환
+  const isoAngle = Math.atan2(
+    (Math.cos(worldAngle) + Math.sin(worldAngle)) * 0.44,
+    (Math.cos(worldAngle) - Math.sin(worldAngle)) * 0.78
+  );
+
+  // 지면 그림자
   ctx.save();
   ctx.beginPath();
-  ctx.ellipse(x + 6, y + 8, 19, 15, 0, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+  ctx.ellipse(sx, sy + 6, 18, 10, 0, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
   ctx.fill();
   ctx.restore();
 
-  // 캐릭터 본체 (지표면보다 살짝 떠있는 3D Z-오프셋 -4px)
+  // 3D 입체 몸통 (발 -> 하체 -> 상체 높이 적층)
   ctx.save();
-  ctx.translate(x, y - 4);
-  ctx.rotate(angle);
+  ctx.translate(sx, sy - 6);
+  ctx.rotate(isoAngle);
 
   // 전술 백팩
   if (!isZombie) {
-    ctx.fillStyle = '#334155';
-    ctx.strokeStyle = '#090d16';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(-21, -10, 9, 20, 3);
-    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#334155'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(-20, -9, 9, 18, 3); ctx.fill(); ctx.stroke();
   }
 
-  // 3D 입체 몸통 (하단 어두운 음영 + 상단 밝은 깃털)
-  ctx.beginPath();
-  ctx.ellipse(-1, 2, 17, 15, 0, 0, Math.PI * 2);
-  ctx.fillStyle = isZombie ? '#365314' : '#1e293b';
-  ctx.fill();
+  // 하단 입체 두께 (Z축 6px)
+  ctx.beginPath(); ctx.ellipse(-1, 5, 16, 13, 0, 0, Math.PI * 2);
+  ctx.fillStyle = isZombie ? '#1a2e05' : '#0f172a'; ctx.fill();
 
-  ctx.beginPath();
-  ctx.ellipse(-1, 0, 17, 15, 0, 0, Math.PI * 2);
+  // 상단 깃털 몸체
+  ctx.beginPath(); ctx.ellipse(-1, 0, 16, 13, 0, 0, Math.PI * 2);
   ctx.fillStyle = isZombie ? '#4d7c0f' : (skin?.body || '#facc15');
-  ctx.fill();
-  ctx.lineWidth = 2.2;
-  ctx.strokeStyle = isZombie ? '#1a2e05' : '#090d16';
-  ctx.stroke();
+  ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = isZombie ? '#1a2e05' : '#090d16'; ctx.stroke();
 
   // 방탄 갑바
   if (armorLevel > 0) {
-    ctx.beginPath();
-    ctx.ellipse(-2, 0, 13, 13, 0, 0, Math.PI * 2);
-    ctx.fillStyle = armorLevel >= 3 ? 'rgba(239, 68, 68, 0.55)' : armorLevel === 2 ? 'rgba(56, 189, 248, 0.55)' : 'rgba(148, 163, 184, 0.55)';
-    ctx.fill();
-    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(-2, 0, 12, 11, 0, 0, Math.PI * 2);
+    ctx.fillStyle = armorLevel >= 3 ? 'rgba(239, 68, 68, 0.6)' : armorLevel === 2 ? 'rgba(56, 189, 248, 0.6)' : 'rgba(148, 163, 184, 0.6)';
+    ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5; ctx.stroke();
   }
-
-  // 날개
-  ctx.fillStyle = isZombie ? '#365314' : 'rgba(0,0,0,0.18)';
-  ctx.beginPath(); ctx.ellipse(1, -14, 9, 4.5, 0.35, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(4, 13, 9, 4.5, -0.35, 0, Math.PI * 2); ctx.fill();
 
   // 부리
-  ctx.beginPath();
-  ctx.ellipse(16, 0, 9.5, 6, 0, 0, Math.PI * 2);
+  ctx.beginPath(); ctx.ellipse(15, 0, 9, 5.5, 0, 0, Math.PI * 2);
   ctx.fillStyle = isZombie ? '#65a30d' : (skin?.beak || '#f97316');
-  ctx.fill();
-  ctx.lineWidth = 1.8; ctx.strokeStyle = '#090d16'; ctx.stroke();
+  ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = '#090d16'; ctx.stroke();
 
   // 눈
-  if (isZombie) {
-    ctx.fillStyle = '#ef4444';
-    ctx.beginPath(); ctx.arc(7, -6, 3, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(7, 6, 3, 0, Math.PI * 2); ctx.fill();
-  } else {
-    ctx.fillStyle = '#090d16';
-    ctx.beginPath(); ctx.arc(7, -6, 2.6, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(7, 6, 2.6, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.beginPath(); ctx.arc(8, -6.5, 0.9, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(8, 5.5, 0.9, 0, Math.PI * 2); ctx.fill();
-  }
+  ctx.fillStyle = isZombie ? '#ef4444' : '#090d16';
+  ctx.beginPath(); ctx.arc(6, -5.5, 2.5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(6, 5.5, 2.5, 0, Math.PI * 2); ctx.fill();
 
-  // 총기 & 총구 화염
+  // 무기 & 총구 화염
   if (!isZombie) {
     ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.2;
     let barrelEnd = 22;
-    if (weaponType === 'scythe') {
+    if (weaponType === 'melee') {
       ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(4, 12); ctx.lineTo(28, 12); ctx.arc(25, 3, 10, 0.3, 2.3); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(4, 11); ctx.lineTo(27, 11); ctx.arc(24, 3, 9, 0.3, 2.3); ctx.stroke();
     } else if (weaponType === 'sniper') {
-      ctx.fillRect(6, 8, 28, 4); ctx.strokeRect(6, 8, 28, 4);
-      barrelEnd = 35;
-    } else if (weaponType === 'rifle') {
-      ctx.fillRect(6, 8, 22, 4.5); ctx.strokeRect(6, 8, 22, 4.5);
-      barrelEnd = 29;
+      ctx.fillRect(6, 7, 27, 4); ctx.strokeRect(6, 7, 27, 4); barrelEnd = 34;
+    } else if (weaponType === 'rifle' || weaponType === 'shotgun') {
+      ctx.fillRect(6, 7, 21, 4.5); ctx.strokeRect(6, 7, 21, 4.5); barrelEnd = 28;
     } else {
-      ctx.fillRect(9, 8, 13, 4); ctx.strokeRect(9, 8, 13, 4);
-      barrelEnd = 23;
+      ctx.fillRect(9, 7, 13, 4); ctx.strokeRect(9, 7, 13, 4); barrelEnd = 23;
     }
 
-    if (muzzleFlash && weaponType !== 'scythe') {
+    if (muzzleFlash && weaponType !== 'melee') {
       ctx.fillStyle = '#fef08a';
       ctx.beginPath();
-      ctx.moveTo(barrelEnd, 10); ctx.lineTo(barrelEnd + 15, 5);
-      ctx.lineTo(barrelEnd + 11, 10); ctx.lineTo(barrelEnd + 15, 15);
+      ctx.moveTo(barrelEnd, 9); ctx.lineTo(barrelEnd + 14, 4);
+      ctx.lineTo(barrelEnd + 10, 9); ctx.lineTo(barrelEnd + 14, 14);
       ctx.closePath(); ctx.fill();
     }
   }
 
-  // 모자
+  // 전술 모자
   const hat = isZombie ? 'none' : (skin?.hat || 'none');
   if (hat === 'helmet') {
-    ctx.beginPath(); ctx.arc(-2, 0, 13, 0, Math.PI * 2);
+    ctx.beginPath(); ctx.arc(-2, -2, 12, 0, Math.PI * 2);
     ctx.fillStyle = '#334155'; ctx.fill(); ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2; ctx.stroke();
   } else if (hat === 'beret') {
-    ctx.beginPath(); ctx.ellipse(-2, -3, 12, 9.5, -0.35, 0, Math.PI * 2);
-    ctx.fillStyle = '#b91c1c'; ctx.fill(); ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(-2, -4, 11, 8.5, -0.35, 0, Math.PI * 2);
+    ctx.fillStyle = '#b91c1c'; ctx.fill();
   } else if (hat === 'headset') {
-    ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3.5;
-    ctx.beginPath(); ctx.arc(0, 0, 15.5, -Math.PI/2, Math.PI/2); ctx.stroke();
+    ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.arc(0, -1, 14.5, -Math.PI/2, Math.PI/2); ctx.stroke();
   } else if (hat === 'pirate') {
-    ctx.beginPath(); ctx.moveTo(-11, -13); ctx.lineTo(9, 0); ctx.lineTo(-11, 13); ctx.closePath();
+    ctx.beginPath(); ctx.moveTo(-10, -12); ctx.lineTo(8, -1); ctx.lineTo(-10, 10); ctx.closePath();
     ctx.fillStyle = '#0f172a'; ctx.fill(); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.5; ctx.stroke();
   }
 
   ctx.restore();
 }
 
-function drawOverheadBar(ctx, x, y, name, hp, maxHp, nameColor = '#fff') {
+function drawOverheadBar(ctx, sx, sy, name, hp, maxHp, nameColor = '#fff') {
   const barW = 46, barH = 5;
   const ratio = Math.max(0, Math.min(1, hp / maxHp));
-  ctx.fillStyle = 'rgba(5, 7, 11, 0.85)';
-  ctx.fillRect(x - barW / 2 - 1, y - 35, barW + 2, barH + 2);
+  ctx.fillStyle = 'rgba(4, 6, 10, 0.85)';
+  ctx.fillRect(sx - barW / 2 - 1, sy - 38, barW + 2, barH + 2);
   ctx.fillStyle = ratio > 0.5 ? '#22c55e' : ratio > 0.25 ? '#eab308' : '#ef4444';
-  ctx.fillRect(x - barW / 2, y - 34, barW * ratio, barH);
+  ctx.fillRect(sx - barW / 2, sy - 37, barW * ratio, barH);
   ctx.fillStyle = nameColor;
   ctx.font = 'bold 11px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(name, x, y - 39);
+  ctx.fillText(name, sx, sy - 42);
 }
 
 function drawPreview() {
   const pCanvas = document.getElementById('duckPreview');
   const pCtx = pCanvas.getContext('2d');
   pCtx.clearRect(0, 0, 130, 130);
-  drawDuck3D(pCtx, 65, 68, -0.35, customSkin, false, 'rifle', 1, false);
+  drawDuckIso3D(pCtx, 65, 72, -0.4, customSkin, false, 'rifle', 1, false);
 }
 initCustomizer();
 
 /** =================================================================
- *  3. 아이템 DB (탄창 용량 포함) & 5단계 희귀도
+ *  3. 확장된 무기(등급별 권총/근접/소총/저격/산탄 샷건) & 공용 탄약 DB
  * ================================================================= */
 const RARITY_LABELS = { common: '일반', superrare: '초희귀', epic: '에픽', mythic: '신화', legendary: '레전더리' };
 const RARITY_WEIGHTS = { common: 100, superrare: 36, epic: 13, mythic: 4, legendary: 1 };
 
 const ITEM_DB = {
-  cash_bundle:  { id: 'cash_bundle',  name: '구겨진 지폐 다발',     type: 'money',   value: 80,   rarity: 'common' },
-  silver_coin:  { id: 'silver_coin',  name: '덕코프 기념 은화',     type: 'money',   value: 200,  rarity: 'superrare' },
-  gold_watch:   { id: 'gold_watch',   name: '황금 회중시계',        type: 'money',   value: 400,  rarity: 'epic' },
-  ruby_egg:     { id: 'ruby_egg',     name: '황실 루비 오리알',     type: 'money',   value: 800,  rarity: 'mythic' },
-  diamond_duck: { id: 'diamond_duck', name: '순수 다이아몬드 오리', type: 'money',   value: 1600, rarity: 'legendary' },
+  // 공용 탄약 박스 (모든 총기 공유)
+  ammo_box_s:   { id: 'ammo_box_s',   name: '공용 탄약 묶음 (24발)',  type: 'ammo',   amount: 24, value: 45,   rarity: 'common' },
+  ammo_box_l:   { id: 'ammo_box_l',   name: '군용 대용량 탄약통 (60발)', type: 'ammo', amount: 60, value: 120,  rarity: 'superrare' },
 
-  scythe:       { id: 'scythe',       name: '농부의 녹슨 낫',       type: 'weapon',  wType: 'scythe', dmg: 42,  rate: 0.42, range: 70,  magSize: 0,  reloadTime: 0,   value: 90,   rarity: 'common' },
-  pistol:       { id: 'pistol',       name: 'PM 마카로프 권총',     type: 'weapon',  wType: 'pistol', dmg: 24,  rate: 0.32, range: 440, magSize: 8,  reloadTime: 1.1, value: 100,  rarity: 'common' },
-  mp5:          { id: 'mp5',          name: 'MP5 전술 기관단총',    type: 'weapon',  wType: 'rifle',  dmg: 21,  rate: 0.12, range: 460, magSize: 30, reloadTime: 1.5, value: 230,  rarity: 'superrare' },
-  shotgun:      { id: 'shotgun',      name: 'MP-133 펌프 샷건',     type: 'weapon',  wType: 'rifle',  dmg: 62,  rate: 0.78, range: 280, magSize: 6,  reloadTime: 1.8, value: 260,  rarity: 'superrare' },
-  ak74:         { id: 'ak74',         name: 'AK-74M 돌격소총',      type: 'weapon',  wType: 'rifle',  dmg: 35,  rate: 0.15, range: 560, magSize: 30, reloadTime: 1.7, value: 460,  rarity: 'epic' },
-  m4_custom:    { id: 'm4_custom',    name: 'M4A1 특수부대 커스텀', type: 'weapon',  wType: 'rifle',  dmg: 44,  rate: 0.12, range: 620, magSize: 40, reloadTime: 1.5, value: 850,  rarity: 'mythic' },
-  awm_gold:     { id: 'awm_gold',     name: '금장 AWM 대물 저격총', type: 'weapon',  wType: 'sniper', dmg: 135, rate: 1.10, range: 880, magSize: 5,  reloadTime: 2.1, value: 1700, rarity: 'legendary' },
+  // 귀중품 (환전 전용)
+  cash_bundle:  { id: 'cash_bundle',  name: '구겨진 달러 다발',     type: 'money',  value: 85,   rarity: 'common' },
+  silver_coin:  { id: 'silver_coin',  name: '맨해튼 기념 은화',     type: 'money',  value: 210,  rarity: 'superrare' },
+  gold_watch:   { id: 'gold_watch',   name: '황금 회중시계',        type: 'money',  value: 420,  rarity: 'epic' },
+  ruby_egg:     { id: 'ruby_egg',     name: '황실 루비 오리알',     type: 'money',  value: 850,  rarity: 'mythic' },
+  diamond_duck: { id: 'diamond_duck', name: '순수 다이아몬드 오리', type: 'money',  value: 1750, rarity: 'legendary' },
 
-  helm_1:       { id: 'helm_1',       name: '1급 오토바이 헬멧',   type: 'helmet',  def: 0.12, value: 95,   rarity: 'common' },
-  helm_2:       { id: 'helm_2',       name: '2급 케블라 방탄모',    type: 'helmet',  def: 0.20, value: 220,  rarity: 'superrare' },
-  helm_3:       { id: 'helm_3',       name: '3급 알틴 중장갑 투구', type: 'helmet',  def: 0.30, value: 460,  rarity: 'epic' },
-  helm_4:       { id: 'helm_4',       name: '티타늄 타이탄 헬멧',   type: 'helmet',  def: 0.38, value: 920,  rarity: 'mythic' },
+  // 등급별 근접 무기 (탄약 소모 없음)
+  melee_1:      { id: 'melee_1',      name: '농부의 녹슨 낫',       type: 'weapon', wType: 'melee',   dmg: 38,  rate: 0.42, range: 72,  magSize: 0,  reloadTime: 0,   value: 80,   rarity: 'common' },
+  melee_2:      { id: 'melee_2',      name: 'NYPD 진압용 경찰봉',   type: 'weapon', wType: 'melee',   dmg: 54,  rate: 0.35, range: 76,  magSize: 0,  reloadTime: 0,   value: 190,  rarity: 'superrare' },
+  melee_3:      { id: 'melee_3',      name: '특수부대 전술 마체테', type: 'weapon', wType: 'melee',   dmg: 75,  rate: 0.30, range: 82,  magSize: 0,  reloadTime: 0,   value: 390,  rarity: 'epic' },
+  melee_4:      { id: 'melee_4',      name: '흑철 사무라이 카타나', type: 'weapon', wType: 'melee',   dmg: 105, rate: 0.26, range: 92,  magSize: 0,  reloadTime: 0,   value: 780,  rarity: 'mythic' },
+  melee_5:      { id: 'melee_5',      name: '용살자 플라즈마 검',   type: 'weapon', wType: 'melee',   dmg: 150, rate: 0.22, range: 105, magSize: 0,  reloadTime: 0,   value: 1550, rarity: 'legendary' },
 
-  armor_1:      { id: 'armor_1',      name: '1급 경량 방탄조끼',    type: 'armor',   def: 0.15, lvl: 1, value: 110,  rarity: 'common' },
-  armor_2:      { id: 'armor_2',      name: '2급 경찰 전술 조끼',   type: 'armor',   def: 0.24, lvl: 1, value: 250,  rarity: 'superrare' },
-  armor_3:      { id: 'armor_3',      name: '4급 특수부대 방탄복',  type: 'armor',   def: 0.34, lvl: 2, value: 500,  rarity: 'epic' },
-  armor_4:      { id: 'armor_4',      name: '드래곤스케일 나노갑바',type: 'armor',   def: 0.45, lvl: 3, value: 1500, rarity: 'legendary' },
+  // 등급별 권총 3종
+  pistol_1:     { id: 'pistol_1',     name: 'PM 마카로프 권총',     type: 'weapon', wType: 'pistol',  dmg: 22,  rate: 0.32, range: 430, magSize: 8,  reloadTime: 1.1, value: 90,   rarity: 'common' },
+  pistol_2:     { id: 'pistol_2',     name: 'Glock-17 전술 권총',   type: 'weapon', wType: 'pistol',  dmg: 34,  rate: 0.24, range: 470, magSize: 15, reloadTime: 1.0, value: 210,  rarity: 'superrare' },
+  pistol_3:     { id: 'pistol_3',     name: '데저트 이글 .50구경',  type: 'weapon', wType: 'pistol',  dmg: 62,  rate: 0.42, range: 520, magSize: 7,  reloadTime: 1.3, value: 440,  rarity: 'epic' },
 
+  // 샷건 (한 번에 여러 발의 산탄 펠릿 발사)
+  shotgun_1:    { id: 'shotgun_1',    name: 'MP-133 펌프 샷건',     type: 'weapon', wType: 'shotgun', dmg: 18,  pellets: 6, spread: 0.34, rate: 0.78, range: 290, magSize: 6,  reloadTime: 1.6, value: 260,  rarity: 'superrare' },
+  shotgun_2:    { id: 'shotgun_2',    name: 'AA-12 자동 전투샷건',  type: 'weapon', wType: 'shotgun', dmg: 22,  pellets: 8, spread: 0.38, rate: 0.36, range: 330, magSize: 12, reloadTime: 1.9, value: 820,  rarity: 'mythic' },
+
+  // 에픽~레전더리 돌격소총 & 저격총
+  ar_epic:      { id: 'ar_epic',      name: 'AK-74M 돌격소총',      type: 'weapon', wType: 'rifle',   dmg: 36,  rate: 0.15, range: 560, magSize: 30, reloadTime: 1.6, value: 480,  rarity: 'epic' },
+  ar_mythic:    { id: 'ar_mythic',    name: 'M4A1 특수부대 커스텀', type: 'weapon', wType: 'rifle',   dmg: 48,  rate: 0.12, range: 620, magSize: 40, reloadTime: 1.4, value: 920,  rarity: 'mythic' },
+  ar_legend:    { id: 'ar_legend',    name: '발키리 레일건 소총',   type: 'weapon', wType: 'rifle',   dmg: 68,  rate: 0.10, range: 700, magSize: 50, reloadTime: 1.3, value: 1850, rarity: 'legendary' },
+
+  sr_epic:      { id: 'sr_epic',      name: 'M24 전술 저격소총',    type: 'weapon', wType: 'sniper',  dmg: 95,  rate: 1.05, range: 820, magSize: 5,  reloadTime: 1.9, value: 520,  rarity: 'epic' },
+  sr_mythic:    { id: 'sr_mythic',    name: '바렛 M82 대물저격총',  type: 'weapon', wType: 'sniper',  dmg: 145, rate: 1.15, range: 920, magSize: 5,  reloadTime: 2.1, value: 1050, rarity: 'mythic' },
+  sr_legend:    { id: 'sr_legend',    name: '금장 AWM 신의 저격총', type: 'weapon', wType: 'sniper',  dmg: 210, rate: 0.95, range: 1050, magSize: 7, reloadTime: 1.8, value: 2100, rarity: 'legendary' },
+
+  // 부위별 방탄 투구 & 갑바
+  helm_1:       { id: 'helm_1',       name: '1급 오토바이 헬멧',   type: 'helmet', def: 0.12, value: 95,   rarity: 'common' },
+  helm_2:       { id: 'helm_2',       name: '2급 케블라 방탄모',    type: 'helmet', def: 0.20, value: 220,  rarity: 'superrare' },
+  helm_3:       { id: 'helm_3',       name: '3급 알틴 중장갑 투구', type: 'helmet', def: 0.30, value: 460,  rarity: 'epic' },
+  helm_4:       { id: 'helm_4',       name: '티타늄 타이탄 헬멧',   type: 'helmet', def: 0.40, value: 950,  rarity: 'mythic' },
+
+  armor_1:      { id: 'armor_1',      name: '1급 경량 방탄조끼',    type: 'armor',  def: 0.15, lvl: 1, value: 110,  rarity: 'common' },
+  armor_2:      { id: 'armor_2',      name: '2급 NYPD 전술 조끼',   type: 'armor',  def: 0.24, lvl: 1, value: 250,  rarity: 'superrare' },
+  armor_3:      { id: 'armor_3',      name: '4급 특수부대 방탄복',  type: 'armor',  def: 0.35, lvl: 2, value: 520,  rarity: 'epic' },
+  armor_4:      { id: 'armor_4',      name: '드래곤스케일 나노갑바',type: 'armor',  def: 0.48, lvl: 3, value: 1650, rarity: 'legendary' },
+
+  // 투척물 & 의료품
   smoke:        { id: 'smoke',        name: 'RDG-2 연막탄',         type: 'smoke',   value: 85,   rarity: 'common' },
   grenade:      { id: 'grenade',      name: 'F-1 파편 수류탄',      type: 'grenade', value: 160,  rarity: 'superrare' },
   medkit:       { id: 'medkit',       name: '야전 구급상자',        type: 'heal',    heal: 55,  value: 100,  rarity: 'common' },
   stim:         { id: 'stim',         name: '전투 아드레날린 주사', type: 'heal',    heal: 100, value: 270,  rarity: 'superrare' },
-  phoenix_kit:  { id: 'phoenix_kit',  name: '불사조 나노 재생키트', type: 'heal',    heal: 250, value: 680,  rarity: 'mythic' }
+  phoenix_kit:  { id: 'phoenix_kit',  name: '불사조 나노 재생키트', type: 'heal',    heal: 250, value: 700,  rarity: 'mythic' }
 };
 
 const ZONE_POOLS = {
-  police:   ['pistol', 'armor_1', 'helm_1', 'mp5', 'shotgun', 'armor_2', 'helm_2', 'grenade', 'ak74', 'helm_3', 'armor_3', 'm4_custom', 'helm_4', 'awm_gold', 'armor_4'],
-  hospital: ['medkit', 'cash_bundle', 'smoke', 'stim', 'silver_coin', 'gold_watch', 'phoenix_kit', 'ruby_egg'],
-  farm:     ['scythe', 'cash_bundle', 'smoke', 'shotgun', 'silver_coin', 'gold_watch', 'ruby_egg'],
-  house:    ['cash_bundle', 'medkit', 'helm_1', 'pistol', 'silver_coin', 'gold_watch', 'armor_3', 'ruby_egg', 'diamond_duck'],
-  street:   ['cash_bundle', 'smoke', 'medkit', 'pistol', 'grenade', 'silver_coin']
+  police:   ['ammo_box_s', 'ammo_box_l', 'pistol_1', 'pistol_2', 'pistol_3', 'shotgun_1', 'shotgun_2', 'armor_2', 'helm_2', 'grenade', 'ar_epic', 'sr_epic', 'ar_mythic', 'sr_mythic', 'ar_legend', 'sr_legend', 'armor_4'],
+  hospital: ['medkit', 'stim', 'ammo_box_s', 'cash_bundle', 'smoke', 'silver_coin', 'gold_watch', 'phoenix_kit', 'ruby_egg'],
+  farm:     ['melee_1', 'melee_2', 'melee_3', 'ammo_box_s', 'shotgun_1', 'cash_bundle', 'smoke', 'melee_4', 'melee_5'],
+  market:   ['cash_bundle', 'medkit', 'ammo_box_s', 'ammo_box_l', 'silver_coin', 'gold_watch', 'helm_3', 'ruby_egg', 'diamond_duck'],
+  office:   ['cash_bundle', 'pistol_2', 'pistol_3', 'ammo_box_s', 'gold_watch', 'ar_epic', 'sr_epic', 'helm_4', 'diamond_duck'],
+  house:    ['cash_bundle', 'medkit', 'ammo_box_s', 'pistol_1', 'melee_1', 'helm_1', 'armor_1', 'silver_coin', 'gold_watch']
 };
 
 function rollChestLoot(zoneType) {
@@ -583,11 +632,13 @@ function rollChestLoot(zoneType) {
 }
 
 /** =================================================================
- *  4. 계정 인증, 은신처 업그레이드 & 로비 미니게임 (홀짝 / 200G 룰렛)
+ *  4. 계정 인증, 가방 <-> 보관함 관리 & 3D 주사위/룰렛 연출
  * ================================================================= */
 const DEFAULT_UPG = { speed: 1, bag: 1, hp: 1, vision: 1, hack: 1, dmg: 1 };
 let currentUser = { username: '', pin: '', gold: 100, upg: { ...DEFAULT_UPG }, skin: customSkin };
-let stashRewardItem = null; // 로비 룰렛에서 당첨된 아이템 (다음 출격 시 자동 장착)
+let lobbyBag = [];    // 다음 출격에 가져갈 가방
+let lobbyStash = [];  // 은신처 영구 보관함
+let lobbyEquip = { weapon: { ...ITEM_DB.pistol_1 }, helmet: null, armor: null };
 
 async function handleLogin() {
   const nameInput = document.getElementById('login-name').value.trim();
@@ -595,35 +646,32 @@ async function handleLogin() {
   const msgEl = document.getElementById('auth-msg');
   const btn = document.getElementById('btn-login');
 
-  if (!nameInput || !pinInput) {
-    msgEl.textContent = '⚠️ 코드네임과 비밀번호를 모두 입력하세요.';
-    return;
-  }
+  if (!nameInput || !pinInput) { msgEl.textContent = '⚠️ 코드네임과 비밀번호를 입력하세요.'; return; }
   btn.disabled = true;
-  msgEl.textContent = '통합 도시 서버 데이터 동기화 중...';
+  msgEl.textContent = '맨해튼 은신처 데이터 로드 중...';
 
   try {
     const { data, error } = await sbClient.from('players').select('*').eq('username', nameInput).maybeSingle();
     if (error) throw error;
 
     if (data) {
-      if (data.pin !== pinInput) {
-        msgEl.textContent = '❌ 비밀번호가 일치하지 않습니다.';
-        btn.disabled = false;
-        return;
-      }
+      if (data.pin !== pinInput) { msgEl.textContent = '❌ 비밀번호가 일치하지 않습니다.'; btn.disabled = false; return; }
       currentUser = {
-        username: data.username,
-        pin: data.pin,
-        gold: data.gold,
+        username: data.username, pin: data.pin, gold: data.gold,
         upg: { ...DEFAULT_UPG, ...(data.upg || {}) },
         skin: data.skin || customSkin
       };
+      lobbyStash = Array.isArray(data.stash) ? data.stash : [];
     } else {
-      const newUser = { username: nameInput, pin: pinInput, gold: 100, upg: { ...DEFAULT_UPG }, skin: customSkin };
+      const starterStash = [
+        { ...ITEM_DB.ammo_box_s, uid: 'st_ammo1' },
+        { ...ITEM_DB.medkit, uid: 'st_med1' }
+      ];
+      const newUser = { username: nameInput, pin: pinInput, gold: 100, upg: { ...DEFAULT_UPG }, skin: customSkin, stash: starterStash };
       const { error: insErr } = await sbClient.from('players').insert([newUser]);
       if (insErr) throw insErr;
       currentUser = newUser;
+      lobbyStash = starterStash;
     }
 
     document.getElementById('auth-overlay').classList.add('hidden');
@@ -646,7 +694,17 @@ function logout() {
 
 async function syncCloudSave() {
   updateLobbyUI();
-  await sbClient.from('players').update({ gold: currentUser.gold, upg: currentUser.upg }).eq('username', currentUser.username);
+  // 현재 장착 장비 + 가방 + 보관함을 합쳐 클라우드 stash에 영구 보존
+  const allSavedItems = [...lobbyStash, ...lobbyBag];
+  if (lobbyEquip.weapon && lobbyEquip.weapon.id !== 'pistol_1') allSavedItems.push(lobbyEquip.weapon);
+  if (lobbyEquip.helmet) allSavedItems.push(lobbyEquip.helmet);
+  if (lobbyEquip.armor) allSavedItems.push(lobbyEquip.armor);
+
+  await sbClient.from('players').update({
+    gold: currentUser.gold,
+    upg: currentUser.upg,
+    stash: lobbyStash
+  }).eq('username', currentUser.username);
   loadLeaderboard();
 }
 
@@ -655,69 +713,215 @@ async function loadLeaderboard() {
   const { data } = await sbClient.from('players').select('username, gold').order('gold', { ascending: false }).limit(5);
   if (!data) return;
   listEl.innerHTML = data.map((row, idx) => `
-    <div class="rank-row rank-${idx + 1}">
+    <div class="rank-row" style="${idx === 0 ? 'border-left:3px solid #f59e0b;' : ''}">
       <span><b>#${idx + 1}</b> ${row.username}</span>
       <span style="color:#fbbf24; font-weight:800;">${row.gold.toLocaleString()} G</span>
     </div>
   `).join('');
 }
 
-// 1) 홀짝 도박 미니게임
-async function playOddEven(choice) {
-  const bet = Math.floor(Number(document.getElementById('bet-amount').value));
-  const logEl = document.getElementById('casino-log');
-  if (!bet || bet < 10) { logEl.textContent = '⚠️ 최소 10 G 이상 베팅해야 합니다.'; return; }
-  if (bet > currentUser.gold) { logEl.textContent = '❌ 보유 골드가 부족합니다!'; return; }
+// 가방 <-> 보관함 이동 및 장착/판매
+function renderLobbyStorage() {
+  const stats = getStats();
+  document.getElementById('lobby-eq-weapon').textContent = lobbyEquip.weapon?.name || '맨손';
+  document.getElementById('lobby-eq-helmet').textContent = lobbyEquip.helmet?.name || '없음';
+  document.getElementById('lobby-eq-armor').textContent  = lobbyEquip.armor?.name || '없음';
+  document.getElementById('lobby-bag-cnt').textContent   = `${lobbyBag.length}/${stats.bagCap}`;
+  document.getElementById('lobby-stash-cnt').textContent = `${lobbyStash.length}/30`;
 
-  const dice = Math.floor(Math.random() * 6) + 1;
-  const result = (dice % 2 === 1) ? 'odd' : 'even';
-  const resultKr = result === 'odd' ? '홀' : '짝';
+  document.getElementById('lobby-bag-list').innerHTML = lobbyBag.map((it, i) => `
+    <div class="mini-item rarity-${it.rarity}">
+      <div><b>${it.name}</b> <span class="tag-${it.rarity}">[${RARITY_LABELS[it.rarity]}]</span></div>
+      <div class="mini-btns">
+        ${['weapon','helmet','armor'].includes(it.type) ? `<button class="btn-xs btn-equip" onclick="equipFromLobby('bag', ${i})">장착</button>` : ''}
+        <button class="btn-xs btn-take" onclick="moveLobbyItem('bag', 'stash', ${i})">보관함으로</button>
+        <button class="btn-xs btn-sell" onclick="sellLobbyItem('bag', ${i})">판매(+${it.value}G)</button>
+      </div>
+    </div>
+  `).join('') || '<div style="font-size:10.5px; color:#64748b; text-align:center; padding:12px;">가방 비어있음</div>';
 
-  if (choice === result) {
-    currentUser.gold += bet;
-    logEl.style.color = '#34d399';
-    logEl.textContent = `🎉 주사위 [${dice} - ${resultKr}] 적중! +${bet.toLocaleString()} G 획득!`;
-  } else {
-    currentUser.gold -= bet;
-    logEl.style.color = '#f87171';
-    logEl.textContent = `💀 주사위 [${dice} - ${resultKr}] 실패! -${bet.toLocaleString()} G 손실...`;
-  }
-  await syncCloudSave();
+  document.getElementById('lobby-stash-list').innerHTML = lobbyStash.map((it, i) => `
+    <div class="mini-item rarity-${it.rarity}">
+      <div><b>${it.name}</b> <span class="tag-${it.rarity}">[${RARITY_LABELS[it.rarity]}]</span></div>
+      <div class="mini-btns">
+        ${['weapon','helmet','armor'].includes(it.type) ? `<button class="btn-xs btn-equip" onclick="equipFromLobby('stash', ${i})">장착</button>` : ''}
+        <button class="btn-xs btn-take" onclick="moveLobbyItem('stash', 'bag', ${i})">가방에 담기</button>
+        <button class="btn-xs btn-sell" onclick="sellLobbyItem('stash', ${i})">판매(+${it.value}G)</button>
+      </div>
+    </div>
+  `).join('') || '<div style="font-size:10.5px; color:#64748b; text-align:center; padding:12px;">보관함 비어있음</div>';
 }
 
-// 2) 200G 아이템 랜덤 룰렛 (인게임 상자보다 훨씬 낮은 희귀 확률)
-async function spinItemRoulette() {
+function moveLobbyItem(from, to, idx) {
+  const stats = getStats();
+  if (to === 'bag' && lobbyBag.length >= stats.bagCap) { alert('가방 용량이 가득 찼습니다!'); return; }
+  if (to === 'stash' && lobbyStash.length >= 30) { alert('보관함이 가득 찼습니다!'); return; }
+  const src = from === 'bag' ? lobbyBag : lobbyStash;
+  const dst = to === 'bag' ? lobbyBag : lobbyStash;
+  const [item] = src.splice(idx, 1);
+  dst.push(item);
+  syncCloudSave();
+}
+
+function equipFromLobby(from, idx) {
+  const src = from === 'bag' ? lobbyBag : lobbyStash;
+  const item = src[idx];
+  const prev = lobbyEquip[item.type];
+  lobbyEquip[item.type] = item;
+  src.splice(idx, 1);
+  if (prev && prev.id !== 'pistol_1') lobbyStash.push(prev);
+  syncCloudSave();
+}
+
+function unequipToStash(slot) {
+  const cur = lobbyEquip[slot];
+  if (!cur || cur.id === 'pistol_1') return;
+  if (lobbyStash.length >= 30) { alert('보관함이 가득 찼습니다!'); return; }
+  lobbyStash.push(cur);
+  lobbyEquip[slot] = slot === 'weapon' ? { ...ITEM_DB.pistol_1 } : null;
+  syncCloudSave();
+}
+
+function sellLobbyItem(from, idx) {
+  const src = from === 'bag' ? lobbyBag : lobbyStash;
+  const [item] = src.splice(idx, 1);
+  currentUser.gold += item.value;
+  syncCloudSave();
+}
+
+// 1) 실제 굴러가는 3D 주사위 홀짝 애니메이션
+let diceBusy = false;
+function rollDiceOddEven(choice) {
+  if (diceBusy) return;
+  const bet = Math.floor(Number(document.getElementById('bet-amount').value));
+  const logEl = document.getElementById('casino-log');
+  if (!bet || bet < 10) { logEl.textContent = '⚠️ 최소 10 G 이상 베팅하세요.'; return; }
+  if (bet > currentUser.gold) { logEl.textContent = '❌ 보유 골드가 부족합니다!'; return; }
+
+  diceBusy = true;
+  const cube = document.getElementById('dice-cube');
+  cube.classList.add('dice-rolling');
+  logEl.style.color = '#fbbf24';
+  logEl.textContent = '주사위가 구르는 중...';
+
+  const faces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+  let ticks = 0;
+  const rollInterval = setInterval(async () => {
+    cube.textContent = faces[ticks % 6];
+    ticks++;
+    if (ticks >= 14) {
+      clearInterval(rollInterval);
+      cube.classList.remove('dice-rolling');
+      const finalNum = Math.floor(Math.random() * 6) + 1;
+      cube.textContent = faces[finalNum - 1];
+      const isOdd = finalNum % 2 === 1;
+      const win = (choice === 'odd' && isOdd) || (choice === 'even' && !isOdd);
+
+      if (win) {
+        currentUser.gold += bet;
+        logEl.style.color = '#34d399';
+        logEl.textContent = `🎉 [${finalNum} - ${isOdd ? '홀' : '짝'}] 적중! +${bet.toLocaleString()} G 획득!`;
+      } else {
+        currentUser.gold -= bet;
+        logEl.style.color = '#f87171';
+        logEl.textContent = `💀 [${finalNum} - ${isOdd ? '홀' : '짝'}] 빗나감! -${bet.toLocaleString()} G 손실`;
+      }
+      diceBusy = false;
+      await syncCloudSave();
+    }
+  }, 65);
+}
+
+// 2) 회전 원판 룰렛 연출 (200 G)
+const WHEEL_SEGMENTS = [
+  { label: '일반', rarity: 'common', color: '#475569', w: 260 },
+  { label: '초희귀', rarity: 'superrare', color: '#0284c7', w: 30 },
+  { label: '일반', rarity: 'common', color: '#334155', w: 260 },
+  { label: '에픽', rarity: 'epic', color: '#7e22ce', w: 6 },
+  { label: '초희귀', rarity: 'superrare', color: '#0369a1', w: 30 },
+  { label: '신화', rarity: 'mythic', color: '#b91c1c', w: 1.2 },
+  { label: '일반', rarity: 'common', color: '#475569', w: 260 },
+  { label: '레전드', rarity: 'legendary', color: '#d97706', w: 0.25 }
+];
+let wheelAngle = 0, wheelSpinning = false;
+
+function drawRouletteWheel(angle) {
+  const rc = document.getElementById('rouletteCanvas');
+  if (!rc) return;
+  const rctx = rc.getContext('2d');
+  const cx = 68, cy = 68, rad = 60;
+  rctx.clearRect(0, 0, 136, 136);
+
+  const slice = (Math.PI * 2) / WHEEL_SEGMENTS.length;
+  WHEEL_SEGMENTS.forEach((seg, i) => {
+    const start = angle + i * slice;
+    rctx.beginPath(); rctx.moveTo(cx, cy);
+    rctx.arc(cx, cy, rad, start, start + slice);
+    rctx.closePath();
+    rctx.fillStyle = seg.color; rctx.fill();
+    rctx.strokeStyle = '#090d16'; rctx.lineWidth = 1.5; rctx.stroke();
+
+    rctx.save();
+    rctx.translate(cx, cy);
+    rctx.rotate(start + slice / 2);
+    rctx.fillStyle = '#fff'; rctx.font = 'bold 9px sans-serif'; rctx.textAlign = 'right';
+    rctx.fillText(seg.label, rad - 7, 3);
+    rctx.restore();
+  });
+
+  // 상단 포인터 핀
+  rctx.fillStyle = '#facc15';
+  rctx.beginPath(); rctx.moveTo(cx - 6, 2); rctx.lineTo(cx + 6, 2); rctx.lineTo(cx, 14); rctx.closePath(); rctx.fill();
+}
+drawRouletteWheel(0);
+
+async function spinWheelRoulette() {
+  if (wheelSpinning) return;
   const logEl = document.getElementById('roulette-log');
-  if (currentUser.gold < 200) {
-    logEl.style.color = '#f87171';
-    logEl.textContent = '❌ 룰렛 비용(200 G)이 부족합니다!';
-    return;
-  }
+  if (currentUser.gold < 200) { logEl.style.color = '#f87171'; logEl.textContent = '❌ 200 G가 부족합니다!'; return; }
+  if (lobbyStash.length >= 30) { logEl.style.color = '#f87171'; logEl.textContent = '❌ 보관함이 가득 찼습니다!'; return; }
+
   currentUser.gold -= 200;
+  updateLobbyUI();
+  wheelSpinning = true;
+  logEl.style.color = '#fbbf24';
+  logEl.textContent = '룰렛 회전 중...';
 
-  // 룰렛 전용 극악 희귀 가중치 (일반이 압도적으로 높고 고등급은 극희박)
-  const rouletteWeights = { common: 260, superrare: 28, epic: 6, mythic: 1.2, legendary: 0.25 };
-  const allItems = Object.values(ITEM_DB);
-  const weighted = allItems.map(it => ({ item: it, w: rouletteWeights[it.rarity] }));
-  const totalW = weighted.reduce((s, e) => s + e.w, 0);
-
+  // 당첨 등급 추첨
+  const totalW = WHEEL_SEGMENTS.reduce((s, e) => s + e.w, 0);
   let r = Math.random() * totalW;
-  let won = allItems[0];
-  for (const entry of weighted) {
-    if ((r -= entry.w) <= 0) { won = entry.item; break; }
+  let chosenIdx = 0;
+  for (let i = 0; i < WHEEL_SEGMENTS.length; i++) {
+    if ((r -= WHEEL_SEGMENTS[i].w) <= 0) { chosenIdx = i; break; }
   }
 
-  if (won.type === 'money') {
-    currentUser.gold += won.value;
-    logEl.style.color = '#fbbf24';
-    logEl.textContent = `🎁 [${RARITY_LABELS[won.rarity]}] ${won.name} (${won.value}G) 즉시 환전!`;
-  } else {
-    stashRewardItem = { ...won, uid: 'rlt_' + Math.random().toString(36).slice(2, 8) };
-    logEl.style.color = '#38bdf8';
-    logEl.textContent = `🎊 [${RARITY_LABELS[won.rarity]}] ${won.name} 당첨! 보관함에 지급됨!`;
-    document.getElementById('stash-preview').textContent = `🎒 보관함 장비: [${RARITY_LABELS[won.rarity]}] ${won.name} (출격 시 지급)`;
+  const slice = (Math.PI * 2) / WHEEL_SEGMENTS.length;
+  // 상단(-Math.PI/2)에 chosenIdx 칸이 멈추도록 목표 각도 계산
+  const targetAngle = (Math.PI * 10) + (-Math.PI / 2 - (chosenIdx + 0.5) * slice);
+  const startAngle = wheelAngle % (Math.PI * 2);
+  const duration = 2200;
+  const t0 = performance.now();
+
+  function animWheel(now) {
+    const p = Math.min(1, (now - t0) / duration);
+    const ease = 1 - Math.pow(1 - p, 3);
+    wheelAngle = startAngle + (targetAngle - startAngle) * ease;
+    drawRouletteWheel(wheelAngle);
+
+    if (p < 1) {
+      requestAnimationFrame(animWheel);
+    } else {
+      wheelSpinning = false;
+      const winRarity = WHEEL_SEGMENTS[chosenIdx].rarity;
+      const candidates = Object.values(ITEM_DB).filter(it => it.rarity === winRarity && it.type !== 'money');
+      const won = candidates[Math.floor(Math.random() * candidates.length)];
+      lobbyStash.push({ ...won, uid: 'rlt_' + Math.random().toString(36).slice(2, 8) });
+      logEl.style.color = '#38bdf8';
+      logEl.textContent = `🎊 [${RARITY_LABELS[won.rarity]}] ${won.name} 당첨! (보관함 지급)`;
+      syncCloudSave();
+    }
   }
-  await syncCloudSave();
+  requestAnimationFrame(animWheel);
 }
 
 function getStats() {
@@ -726,7 +930,7 @@ function getStats() {
     speed: 220 + (u.speed - 1) * 26,
     bagCap: 5 + u.bag,
     maxHp: 100 + (u.hp - 1) * 25,
-    visionDist: 540 + (u.vision - 1) * 75,
+    visionDist: 560 + (u.vision - 1) * 75,
     hackTime: Math.max(1.2, 3.0 - (u.hack - 1) * 0.35),
     dmgMult: 1 + (u.dmg - 1) * 0.12
   };
@@ -749,7 +953,7 @@ async function buyUpgrade(type) {
 
 function updateLobbyUI() {
   document.getElementById('ui-gold').textContent = currentUser.gold.toLocaleString();
-  document.getElementById('btn-roulette').disabled = currentUser.gold < 200;
+  document.getElementById('btn-roulette').disabled = currentUser.gold < 200 || wheelSpinning;
   const stats = getStats();
   ['speed', 'bag', 'hp', 'vision', 'hack', 'dmg'].forEach(type => {
     const lvl = currentUser.upg[type];
@@ -765,79 +969,107 @@ function updateLobbyUI() {
   document.getElementById('val-vision').textContent = stats.visionDist;
   document.getElementById('val-hack').textContent = stats.hackTime.toFixed(1);
   document.getElementById('val-dmg').textContent = Math.round((stats.dmgMult - 1) * 100);
+  renderLobbyStorage();
 }
 
 /** =================================================================
- *  5. 4배 확장된 3D 아포칼립스 블록 도시 (10800 x 8400)
+ *  5. 뉴욕 맨해튼 격자형 36개 빽빽한 블록 도시 설계 (9600 x 9600)
  * ================================================================= */
-const MAP_W = 10800, MAP_H = 8400;
+const MAP_W = 9600, MAP_H = 9600;
+const AVENUES = [1300, 2700, 4100, 5500, 6900, 8300]; // 세로 애비뉴
+const STREETS = [1300, 2700, 4100, 5500, 6900, 8300]; // 가로 스트리트
+const ROAD_W = 220;
 
-// 아스팔트 도로망 (가로 4개, 세로 4개 간선도로)
-const ROADS_H = [1400, 3400, 5400, 7200];
-const ROADS_V = [1800, 4400, 7000, 9400];
-const ROAD_W = 240;
-
-// 블록마다 배치된 다양한 아포칼립스 건물들
-const BUILDINGS = [
-  { name: '🚓 중앙 경찰청 본부', zone: 'police',   x: 4750, y: 3750, w: 820, h: 620, roof: '#1e3a8a', wall: '#0f172a' },
-  { name: '🚓 서부 지구대',      zone: 'police',   x: 2150, y: 1800, w: 620, h: 480, roof: '#1e3a8a', wall: '#0f172a' },
-  { name: '🏥 성심 종합병원',    zone: 'hospital', x: 700,  y: 1750, w: 760, h: 580, roof: '#065f46', wall: '#022c22' },
-  { name: '🏥 남동부 응급센터',  zone: 'hospital', x: 7400, y: 5750, w: 680, h: 520, roof: '#065f46', wall: '#022c22' },
-  { name: '🌾 북동부 곡물 농가', zone: 'farm',     x: 7400, y: 1750, w: 740, h: 560, roof: '#78350f', wall: '#451a03' },
-  { name: '🌾 남서부 폐허 농장', zone: 'farm',     x: 2150, y: 5800, w: 720, h: 540, roof: '#78350f', wall: '#451a03' },
-  { name: '🏠 북부 타운하우스',  zone: 'house',    x: 4750, y: 1750, w: 680, h: 500, roof: '#334155', wall: '#1e293b' },
-  { name: '🏠 동부 주상복합',    zone: 'house',    x: 7400, y: 3750, w: 740, h: 580, roof: '#334155', wall: '#1e293b' },
-  { name: '🏠 남부 연립주택',    zone: 'house',    x: 4750, y: 5800, w: 700, h: 520, roof: '#334155', wall: '#1e293b' },
-  { name: '🏢 북서부 아파트 단지',zone: 'house',    x: 700,  y: 3750, w: 720, h: 560, roof: '#334155', wall: '#1e293b' }
+const BLOCK_TEMPLATES = [
+  { name: '🚓 NYPD 경찰서',   zone: 'police',   roof: '#1e3a8a', wall: '#0f172a', h3d: 55 },
+  { name: '🏥 맨해튼 종합병원', zone: 'hospital', roof: '#065f46', wall: '#022c22', h3d: 65 },
+  { name: '🛒 월마트 대형마트', zone: 'market',   roof: '#7c2d12', wall: '#431407', h3d: 45 },
+  { name: '🏢 월스트리트 빌딩', zone: 'office',   roof: '#312e81', wall: '#1e1b4b', h3d: 85 },
+  { name: '🌾 도심 수직농장',   zone: 'farm',     roof: '#713f12', wall: '#422006', h3d: 40 },
+  { name: '🏠 브루클린 연립주택', zone: 'house',  roof: '#334155', wall: '#1e293b', h3d: 48 }
 ];
 
+const BUILDINGS = [];
 const WALLS = [];
-BUILDINGS.forEach(b => {
-  const t = 28, door = 130;
-  WALLS.push({ x: b.x, y: b.y, w: (b.w - door)/2, h: t, h3d: 42 });
-  WALLS.push({ x: b.x + (b.w + door)/2, y: b.y, w: (b.w - door)/2, h: t, h3d: 42 });
-  WALLS.push({ x: b.x, y: b.y + b.h - t, w: (b.w - door)/2, h: t, h3d: 42 });
-  WALLS.push({ x: b.x + (b.w + door)/2, y: b.y + b.h - t, w: (b.w - door)/2, h: t, h3d: 42 });
-  WALLS.push({ x: b.x, y: b.y, w: t, h: b.h, h3d: 42 });
-  WALLS.push({ x: b.x + b.w - t, y: b.y, w: t, h: b.h, h3d: 42 });
-});
-
-// 거리 곳곳에 배치된 폐차(3D 장애물) 및 가로수 수풀(부쉬)
 const WRECK_CARS = [];
 const BUSHES = [];
-for (let i = 0; i < 65; i++) {
-  const rx = ROADS_V[i % ROADS_V.length] + ((i % 3) - 1) * 55;
-  const ry = 400 + (i * 613) % (MAP_H - 800);
-  WRECK_CARS.push({ x: rx, y: ry, w: 54, h: 30, color: i % 2 === 0 ? '#475569' : '#7f1d1d' });
-}
-for (let i = 0; i < 140; i++) {
-  const bx = 280 + (i * 733) % (MAP_W - 560);
-  const by = 280 + (i * 541) % (MAP_H - 560);
-  if (!BUILDINGS.some(b => bx > b.x - 60 && bx < b.x + b.w + 60 && by > b.y - 60 && by < b.y + b.h + 60)) {
-    BUSHES.push({ x: bx, y: by, r: 58 });
-  }
+
+// 7x7 = 49개의 맨해튼 블록마다 빽빽하게 건물·벽체·가로수·폐차 배치
+const gridCoords = [140, 1560, 2960, 4360, 5760, 7160, 8560];
+let bIdx = 0;
+gridCoords.forEach((bx, gx) => {
+  gridCoords.forEach((by, gy) => {
+    // 외곽 스폰 지점 4모서리는 강하 안전지대로 비워둠
+    if ((gx === 0 || gx === 6) && (gy === 0 || gy === 6)) return;
+
+    const tpl = BLOCK_TEMPLATES[(gx * 7 + gy * 3) % BLOCK_TEMPLATES.length];
+    const bw = 960, bh = 960;
+    const b = {
+      id: bIdx++,
+      name: `${tpl.name} (${gx+1}Ave-${gy+1}St)`,
+      zone: tpl.zone,
+      x: bx, y: by, w: bw, h: bh,
+      roof: tpl.roof, wall: tpl.wall, h3d: tpl.h3d
+    };
+    BUILDINGS.push(b);
+
+    // 블록 내부를 2개의 대형 건물 동(좌/우)으로 나누어 빽빽한 골목 형성
+    const subBuildings = [
+      { x: bx + 30, y: by + 30, w: 420, h: 420 },
+      { x: bx + 510, y: by + 30, w: 420, h: 420 },
+      { x: bx + 30, y: by + 510, w: 420, h: 420 },
+      { x: bx + 510, y: by + 510, w: 420, h: 420 }
+    ];
+    subBuildings.forEach(sb => {
+      const t = 22, door = 100;
+      WALLS.push({ x: sb.x, y: sb.y, w: (sb.w - door)/2, h: t, h3d: tpl.h3d, roof: tpl.roof });
+      WALLS.push({ x: sb.x + (sb.w + door)/2, y: sb.y, w: (sb.w - door)/2, h: t, h3d: tpl.h3d, roof: tpl.roof });
+      WALLS.push({ x: sb.x, y: sb.y + sb.h - t, w: (sb.w - door)/2, h: t, h3d: tpl.h3d, roof: tpl.roof });
+      WALLS.push({ x: sb.x + (sb.w + door)/2, y: sb.y + sb.h - t, w: (sb.w - door)/2, h: t, h3d: tpl.h3d, roof: tpl.roof });
+      WALLS.push({ x: sb.x, y: sb.y, w: t, h: sb.h, h3d: tpl.h3d, roof: tpl.roof });
+      WALLS.push({ x: sb.x + sb.w - t, y: sb.y, w: t, h: sb.h, h3d: tpl.h3d, roof: tpl.roof });
+    });
+
+    // 골목 사이 가로수 수풀(부쉬) 배치
+    BUSHES.push({ x: bx + 480, y: by + 240, r: 46 });
+    BUSHES.push({ x: bx + 480, y: by + 720, r: 46 });
+    BUSHES.push({ x: bx + 240, y: by + 480, r: 46 });
+    BUSHES.push({ x: bx + 720, y: by + 480, r: 46 });
+  });
+});
+
+// 애비뉴 및 스트리트 도로 위 폐차 및 뉴욕 옐로우캡 택시 장애물
+for (let i = 0; i < 110; i++) {
+  const isHoriz = i % 2 === 0;
+  const rx = isHoriz ? (300 + (i * 577) % (MAP_W - 600)) : (AVENUES[i % AVENUES.length] + 40 + (i % 3) * 50);
+  const ry = isHoriz ? (STREETS[i % STREETS.length] + 40 + (i % 3) * 50) : (300 + (i * 491) % (MAP_H - 600));
+  WRECK_CARS.push({
+    x: rx, y: ry,
+    w: isHoriz ? 56 : 32,
+    h: isHoriz ? 32 : 56,
+    color: i % 3 === 0 ? '#eab308' : i % 3 === 1 ? '#475569' : '#7f1d1d' // 뉴욕 옐로우캡 포함
+  });
 }
 
-// 4곳의 선택 가능한 스폰 구역 & 4곳의 탈출구
 const SPAWN_POINTS = [
-  { x: 520,  y: 520 },
-  { x: 9800, y: 520 },
-  { x: 520,  y: 7800 },
-  { x: 9800, y: 7800 }
+  { x: 550, y: 550 },
+  { x: 9050, y: 550 },
+  { x: 550, y: 9050 },
+  { x: 9050, y: 9050 }
 ];
 
 const EXTRACT_ZONES = [
-  { x: 180, y: 2600, w: 200, h: 200 },
-  { x: MAP_W - 380, y: 2600, w: 200, h: 200 },
-  { x: 3100, y: 180, w: 200, h: 200 },
-  { x: 6000, y: MAP_H - 380, w: 200, h: 200 }
+  { x: 1320, y: 200, w: 180, h: 180 },
+  { x: 8320, y: 200, w: 180, h: 180 },
+  { x: 1320, y: 9200, w: 180, h: 180 },
+  { x: 8320, y: 9200, w: 180, h: 180 }
 ];
 
 /** =================================================================
- *  6. 단일 통합 서버 멀티플레이 (월드가 영구 유지됨)
+ *  6. 단일 통합 서버 멀티플레이
  * ================================================================= */
-const GLOBAL_TOPIC = 'duckov_apocalypse_global_server_v3';
-const mySessionId = 'dk3_' + Math.random().toString(36).substring(2, 9);
+const GLOBAL_TOPIC = 'duckov_manhattan_3d_server_v4';
+const mySessionId = 'dk4_' + Math.random().toString(36).substring(2, 9);
 let client = null, isConnected = false;
 
 function initNetwork() {
@@ -845,7 +1077,7 @@ function initNetwork() {
   client = mqtt.connect('wss://broker.emqx.io:8084/mqtt', { clientId: mySessionId, clean: true });
   client.on('connect', () => {
     isConnected = true;
-    statusEl.textContent = '🟢 단일 통합 도시 서버 연결됨';
+    statusEl.textContent = '🟢 맨해튼 통합 서버 연결됨';
     statusEl.className = 'status-badge online';
     client.subscribe(GLOBAL_TOPIC);
   });
@@ -865,7 +1097,7 @@ function sendPacket(data) {
 initNetwork();
 
 /** =================================================================
- *  7. 인게임 상태, 90초 상자 리스폰, 1분 탈출 제한 & 전투
+ *  7. 인게임 상태, 공용 탄약 소비, 샷건 산탄 펠릿 & 전투
  * ================================================================= */
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -874,12 +1106,12 @@ fogCanvas.width = canvas.width; fogCanvas.height = canvas.height;
 const fogCtx = fogCanvas.getContext('2d');
 
 let gameRunning = false, lastTime = 0, syncTimer = 0, survivalTime = 0;
-let mouse = { x: 570, y: 360, down: false };
+let mouse = { x: 590, y: 370, down: false };
 
 let player = {
-  x: 520, y: 520, r: 17, angle: 0, hp: 100, maxHp: 100,
+  x: 550, y: 550, r: 16, angle: 0, hp: 100, maxHp: 100,
   bag: [],
-  equip: { weapon: { ...ITEM_DB.pistol }, helmet: null, armor: null },
+  equip: { weapon: { ...ITEM_DB.pistol_1 }, helmet: null, armor: null },
   ammo: 8, reloading: false, reloadTimer: 0,
   hackProgress: 0, extractProgress: 0, fireCd: 0, muzzleTimer: 0
 };
@@ -915,50 +1147,37 @@ window.addEventListener('mouseup', () => mouse.down = false);
 function generateWorldEntities() {
   const newChests = [];
   let cid = 0;
-  // 건물 내부 상자
+  // 모든 맨해튼 블록마다 2개씩 총 90여 개의 보급 상자 배치
   BUILDINGS.forEach(b => {
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 2; i++) {
       newChests.push({
         id: cid++,
         zone: b.zone,
         zoneName: b.name,
-        x: b.x + 120 + (i % 2) * (b.w - 240),
-        y: b.y + 120 + Math.floor(i / 2) * (b.h - 240),
+        x: b.x + 240 + i * 480,
+        y: b.y + 240 + i * 480,
         opened: false,
         respawnTimer: 0,
         items: rollChestLoot(b.zone)
       });
     }
   });
-  // 도시 거리 보급 상자
-  for (let i = 0; i < 16; i++) {
-    newChests.push({
-      id: cid++,
-      zone: 'street',
-      zoneName: '🛣️ 아포칼립스 폐허 거리',
-      x: ROADS_V[i % ROADS_V.length] + 75,
-      y: 800 + i * 450,
-      opened: false,
-      respawnTimer: 0,
-      items: rollChestLoot('street')
-    });
-  }
   chests = newChests;
 
-  // 도시 전역 좀비 65마리 스폰
+  // 도시 전역 좀비 85마리
   zombies = [];
-  for (let i = 0; i < 65; i++) {
+  for (let i = 0; i < 85; i++) {
     const isBrute = i % 5 === 0;
     zombies.push({
       id: i,
-      name: isBrute ? '중장갑 감염오리' : '감염된 좀비오리',
-      x: 700 + (i * 677) % (MAP_W - 1400),
-      y: 700 + (i * 509) % (MAP_H - 1400),
-      hp: isBrute ? 170 : 85,
-      maxHp: isBrute ? 170 : 85,
-      speed: isBrute ? 130 : 160,
+      name: isBrute ? 'NYPD 중장갑 좀비' : '맨해튼 감염오리',
+      x: 800 + (i * 733) % (MAP_W - 1600),
+      y: 800 + (i * 587) % (MAP_H - 1600),
+      hp: isBrute ? 175 : 85,
+      maxHp: isBrute ? 175 : 85,
+      speed: isBrute ? 130 : 162,
       dmg: isBrute ? 26 : 16,
-      r: 17,
+      r: 16,
       angle: Math.random() * Math.PI * 2,
       wanderTimer: Math.random() * 3,
       atkCd: 0
@@ -968,37 +1187,18 @@ function generateWorldEntities() {
 
 function handlePacket(pkt) {
   if (!gameRunning) return;
-  if (pkt.type === 'MOVE') {
-    otherPlayers[pkt.sender] = { ...pkt, lastSeen: performance.now() };
-  } else if (pkt.type === 'SHOOT') {
-    bullets.push({ ...pkt.bullet, owner: pkt.sender });
-  } else if (pkt.type === 'HIT' && pkt.target === mySessionId) {
-    takeDamage(pkt.dmg, `${pkt.attackerName}의 공격에 전사했습니다.`);
-  } else if (pkt.type === 'THROW') {
-    if (pkt.kind === 'grenade') grenades.push(pkt.obj);
-    else smokes.push(pkt.obj);
-  } else if (pkt.type === 'CHEST_UPDATE') {
+  if (pkt.type === 'MOVE') otherPlayers[pkt.sender] = { ...pkt, lastSeen: performance.now() };
+  else if (pkt.type === 'SHOOT') bullets.push({ ...pkt.bullet, owner: pkt.sender });
+  else if (pkt.type === 'HIT' && pkt.target === mySessionId) takeDamage(pkt.dmg, `${pkt.attackerName}의 사격에 전사했습니다.`);
+  else if (pkt.type === 'THROW') { if (pkt.kind === 'grenade') grenades.push(pkt.obj); else smokes.push(pkt.obj); }
+  else if (pkt.type === 'CHEST_UPDATE') {
     const c = chests.find(x => x.id === pkt.chestId);
-    if (c) {
-      c.opened = pkt.opened;
-      c.respawnTimer = pkt.respawnTimer;
-      c.items = pkt.items;
-      if (activeChest && activeChest.id === c.id) renderLootModal();
-    }
-  } else if (pkt.type === 'DROP_ITEM') {
-    groundItems.push(pkt.item);
-  } else if (pkt.type === 'PICKUP_ITEM') {
-    groundItems = groundItems.filter(g => g.uid !== pkt.uid);
-  } else if (pkt.type === 'SYNC_REQ') {
-    // 기존 접속자가 새로 들어온 유저에게 현재 도시 맵 상태 그대로 전달
-    sendPacket({ type: 'WORLD_STATE', chests, groundItems });
-  } else if (pkt.type === 'WORLD_STATE') {
-    if (pkt.chests?.length) chests = pkt.chests;
-    if (pkt.groundItems) groundItems = pkt.groundItems;
-  } else if (pkt.type === 'LEAVE') {
-    // 한 명이 탈출해도 맵은 그대로 유지되고 해당 플레이어 캐릭터만 퇴장
-    delete otherPlayers[pkt.sender];
-  }
+    if (c) { c.opened = pkt.opened; c.respawnTimer = pkt.respawnTimer; c.items = pkt.items; if (activeChest?.id === c.id) renderLootModal(); }
+  } else if (pkt.type === 'DROP_ITEM') groundItems.push(pkt.item);
+  else if (pkt.type === 'PICKUP_ITEM') groundItems = groundItems.filter(g => g.uid !== pkt.uid);
+  else if (pkt.type === 'SYNC_REQ') sendPacket({ type: 'WORLD_STATE', chests, groundItems });
+  else if (pkt.type === 'WORLD_STATE') { if (pkt.chests?.length) chests = pkt.chests; if (pkt.groundItems) groundItems = pkt.groundItems; }
+  else if (pkt.type === 'LEAVE') delete otherPlayers[pkt.sender];
 }
 
 function startGame() {
@@ -1011,21 +1211,20 @@ function startGame() {
   const sp = SPAWN_POINTS[spawnIdx];
   const stats = getStats();
 
-  const startWeapon = (stashRewardItem && stashRewardItem.type === 'weapon') ? stashRewardItem : { ...ITEM_DB.pistol };
-  const startHelmet = (stashRewardItem && stashRewardItem.type === 'helmet') ? stashRewardItem : null;
-  const startArmor  = (stashRewardItem && stashRewardItem.type === 'armor')  ? stashRewardItem : null;
-  const initBag = [{ ...ITEM_DB.medkit, uid: 'init_med' }];
-  if (stashRewardItem && !['weapon', 'helmet', 'armor'].includes(stashRewardItem.type)) {
-    initBag.push(stashRewardItem);
-  }
-  stashRewardItem = null;
-  document.getElementById('stash-preview').textContent = '🎒 보관함 장비: 기본 PM 권총 (룰렛 획득 시 자동 장착)';
+  // 로비 가방에 챙긴 아이템을 그대로 들고 출격
+  const carriedBag = lobbyBag.map(it => ({ ...it }));
+  const startWeapon = { ...lobbyEquip.weapon };
 
   player = {
-    x: sp.x, y: sp.y, r: 17, angle: 0, hp: stats.maxHp, maxHp: stats.maxHp,
-    bag: initBag,
-    equip: { weapon: startWeapon, helmet: startHelmet, armor: startArmor },
-    ammo: startWeapon.magSize, reloading: false, reloadTimer: 0,
+    x: sp.x, y: sp.y, r: 16, angle: 0, hp: stats.maxHp, maxHp: stats.maxHp,
+    bag: carriedBag,
+    equip: {
+      weapon: startWeapon,
+      helmet: lobbyEquip.helmet ? { ...lobbyEquip.helmet } : null,
+      armor: lobbyEquip.armor ? { ...lobbyEquip.armor } : null
+    },
+    ammo: startWeapon.magSize, // 출격 시 기본 1탄창 장전 상태
+    reloading: false, reloadTimer: 0,
     hackProgress: 0, extractProgress: 0, fireCd: 0, muzzleTimer: 0
   };
   otherPlayers = {};
@@ -1037,9 +1236,7 @@ function startGame() {
   gameRunning = true;
 
   generateWorldEntities();
-  // 통합 서버에 접속하여 현재 진행 중인 월드 상태 동기화 요청
   sendPacket({ type: 'SYNC_REQ' });
-
   lastTime = performance.now();
   requestAnimationFrame(gameLoop);
 }
@@ -1047,27 +1244,31 @@ function startGame() {
 async function endGame(success, reason) {
   gameRunning = false;
   closeModals();
-  // 나가는 플레이어만 퇴장 패킷 전송 (월드 상자/바닥템은 유지됨)
   sendPacket({ type: 'LEAVE' });
-
-  const bagGold = player.bag.reduce((s, i) => s + i.value, 0);
-  const eqGold = (player.equip.helmet?.value || 0) + (player.equip.armor?.value || 0) +
-                 (player.equip.weapon?.id !== 'pistol' ? (player.equip.weapon?.value || 0) : 0);
-  const totalEarned = bagGold + eqGold;
 
   const titleEl = document.getElementById('result-title');
   const descEl = document.getElementById('result-desc');
 
   if (success) {
-    currentUser.gold += totalEarned;
+    // 탈출 성공 시: 들고 나온 가방 아이템과 장착 장비를 로비로 그대로 보존
+    lobbyBag = player.bag.map(it => ({ ...it }));
+    lobbyEquip = {
+      weapon: player.equip.weapon ? { ...player.equip.weapon } : { ...ITEM_DB.pistol_1 },
+      helmet: player.equip.helmet ? { ...player.equip.helmet } : null,
+      armor: player.equip.armor ? { ...player.equip.armor } : null
+    };
     titleEl.textContent = '🚁 탈출 성공 (EXTRACTED)';
     titleEl.style.color = '#34d399';
-    descEl.textContent = `확보한 전리품을 매각하여 +${totalEarned.toLocaleString()} G를 획득했습니다! (다시 같은 도시로 재투입 가능)`;
+    descEl.textContent = `전리품 ${lobbyBag.length}개와 장착 장비를 무사히 은신처로 가져왔습니다! 로비에서 보관하거나 판매하세요.`;
     await syncCloudSave();
   } else {
+    // 전사 시: 들고 나간 가방과 장비 상실 (은신처 보관함은 안전하게 유지됨)
+    lobbyBag = [];
+    lobbyEquip = { weapon: { ...ITEM_DB.pistol_1 }, helmet: null, armor: null };
     titleEl.textContent = '💀 작전 중 전사 (KIA)';
     titleEl.style.color = '#f87171';
-    descEl.textContent = `${reason} 소지하던 ${totalEarned.toLocaleString()} G 상당의 전리품을 모두 잃었습니다.`;
+    descEl.textContent = `${reason} 출격 시 지참한 가방과 장비를 모두 잃었습니다. (은신처 보관함은 안전합니다)`;
+    await syncCloudSave();
   }
   document.getElementById('result-modal').classList.remove('hidden');
 }
@@ -1086,15 +1287,33 @@ function takeDamage(rawDmg, deathReason) {
   if (!gameRunning) return;
   const finalDmg = Math.max(2, Math.round(rawDmg * (1 - getTotalArmorReduction())));
   player.hp -= finalDmg;
-  if (player.hp <= 0) {
-    player.hp = 0;
-    endGame(false, deathReason);
+  if (player.hp <= 0) { player.hp = 0; endGame(false, deathReason); }
+}
+
+// 가방 내 공용 탄약 총합 계산 및 소모 함수
+function getTotalReserveAmmo() {
+  return player.bag.filter(it => it.type === 'ammo').reduce((sum, it) => sum + it.amount, 0);
+}
+
+function consumeReserveAmmo(needed) {
+  let left = needed;
+  for (let i = player.bag.length - 1; i >= 0 && left > 0; i--) {
+    const it = player.bag[i];
+    if (it.type === 'ammo') {
+      const take = Math.min(it.amount, left);
+      it.amount -= take;
+      left -= take;
+      it.name = `공용 탄약 (${it.amount}발)`;
+      if (it.amount <= 0) player.bag.splice(i, 1);
+    }
   }
+  return needed - left;
 }
 
 function startReload() {
   const w = player.equip.weapon;
-  if (!w || w.wType === 'scythe' || player.reloading || player.ammo >= w.magSize) return;
+  if (!w || w.wType === 'melee' || player.reloading || player.ammo >= w.magSize) return;
+  if (getTotalReserveAmmo() <= 0) return; // 가방에 탄약이 없으면 장전 불가
   player.reloading = true;
   player.reloadTimer = w.reloadTime;
 }
@@ -1102,7 +1321,7 @@ function startReload() {
 function isPointVisible(tx, ty, visionDist) {
   const dx = tx - player.x, dy = ty - player.y;
   const dist = Math.hypot(dx, dy);
-  if (dist < 115) return true;
+  if (dist < 120) return true;
   if (dist > visionDist) return false;
   let diff = Math.atan2(dy, dx) - player.angle;
   while (diff > Math.PI) diff -= Math.PI * 2;
@@ -1111,7 +1330,7 @@ function isPointVisible(tx, ty, visionDist) {
 }
 
 /** =================================================================
- *  8. 상자 루팅 (90초 리필) & 인벤토리(B) 장착·버리기
+ *  8. 상자 루팅 & 인벤토리(B) 관리
  * ================================================================= */
 let activeChest = null;
 
@@ -1142,11 +1361,24 @@ function renderLootModal() {
 
 function takeItemFromChest(idx) {
   const stats = getStats();
+  const item = activeChest.items[idx];
+  // 기존 공용 탄약이 가방에 있으면 칸을 차지하지 않고 합산
+  if (item.type === 'ammo') {
+    const existingAmmo = player.bag.find(b => b.type === 'ammo');
+    if (existingAmmo) {
+      existingAmmo.amount += item.amount;
+      existingAmmo.name = `공용 탄약 (${existingAmmo.amount}발)`;
+      activeChest.items.splice(idx, 1);
+      sendPacket({ type: 'CHEST_UPDATE', chestId: activeChest.id, opened: true, respawnTimer: activeChest.respawnTimer, items: activeChest.items });
+      renderLootModal();
+      return;
+    }
+  }
   if (player.bag.length >= stats.bagCap) {
-    alert('가방이 가득 찼습니다! B키를 눌러 불필요한 아이템을 바닥에 버리세요.');
+    alert('가방이 가득 찼습니다! B키를 눌러 불필요한 아이템을 버리세요.');
     return;
   }
-  const [item] = activeChest.items.splice(idx, 1);
+  activeChest.items.splice(idx, 1);
   player.bag.push(item);
   sendPacket({ type: 'CHEST_UPDATE', chestId: activeChest.id, opened: true, respawnTimer: activeChest.respawnTimer, items: activeChest.items });
   renderLootModal();
@@ -1171,7 +1403,7 @@ function renderInventory() {
   document.getElementById('inv-cap-label').textContent = `${player.bag.length} / ${stats.bagCap}`;
   document.getElementById('eq-weapon').textContent = player.equip.weapon?.name || '맨손';
   document.getElementById('eq-helmet').textContent = player.equip.helmet?.name || '없음';
-  document.getElementById('eq-armor').textContent = player.equip.armor?.name || '없음';
+  document.getElementById('eq-armor').textContent  = player.equip.armor?.name || '없음';
 
   const listEl = document.getElementById('inv-items-list');
   if (player.bag.length === 0) {
@@ -1197,10 +1429,11 @@ function renderInventory() {
 }
 
 function getItemStatText(item) {
-  if (item.type === 'weapon') return `공격력 ${item.dmg}${item.magSize ? ` / 장탄 ${item.magSize}발` : ''}`;
+  if (item.type === 'weapon') return item.wType === 'shotgun' ? `산탄 ${item.dmg}×${item.pellets}발` : `공격력 ${item.dmg}`;
   if (item.type === 'helmet' || item.type === 'armor') return `피해감소 +${Math.round(item.def * 100)}%`;
   if (item.type === 'heal') return `체력 +${item.heal}`;
-  return '전술/환전품';
+  if (item.type === 'ammo') return `모든 총기 공용 탄약`;
+  return '환전/전술품';
 }
 
 function useOrEquipItem(idx) {
@@ -1215,8 +1448,9 @@ function useOrEquipItem(idx) {
     player.bag.splice(idx, 1);
     if (prev) player.bag.push(prev);
     if (item.type === 'weapon') {
-      player.ammo = item.magSize;
+      player.ammo = 0; // 새 총 장착 후 R키로 보유 탄약 장전
       player.reloading = false;
+      startReload();
     }
   }
   renderInventory();
@@ -1232,13 +1466,24 @@ function dropItem(idx) {
 
 function pickupGroundItem() {
   const stats = getStats();
-  if (player.bag.length >= stats.bagCap) return;
-  const idx = groundItems.findIndex(g => Math.hypot(player.x - g.x, player.y - g.y) < 46);
-  if (idx !== -1) {
-    const [item] = groundItems.splice(idx, 1);
-    player.bag.push(item);
-    sendPacket({ type: 'PICKUP_ITEM', uid: item.uid });
+  const idx = groundItems.findIndex(g => Math.hypot(player.x - g.x, player.y - g.y) < 48);
+  if (idx === -1) return;
+  const item = groundItems[idx];
+
+  if (item.type === 'ammo') {
+    const existingAmmo = player.bag.find(b => b.type === 'ammo');
+    if (existingAmmo) {
+      existingAmmo.amount += item.amount;
+      existingAmmo.name = `공용 탄약 (${existingAmmo.amount}발)`;
+      groundItems.splice(idx, 1);
+      sendPacket({ type: 'PICKUP_ITEM', uid: item.uid });
+      return;
+    }
   }
+  if (player.bag.length >= stats.bagCap) return;
+  groundItems.splice(idx, 1);
+  player.bag.push(item);
+  sendPacket({ type: 'PICKUP_ITEM', uid: item.uid });
 }
 
 function useHealItem() {
@@ -1257,7 +1502,7 @@ function throwTactical(kind) {
 }
 
 /** =================================================================
- *  9. 메인 게임 루프 & 3D 아이소메트릭 도시 렌더링
+ *  9. 메인 업데이트 & 쿼터뷰(Isometric 3D) 렌더링 루프
  * ================================================================= */
 function gameLoop(now) {
   if (!gameRunning) return;
@@ -1270,23 +1515,26 @@ function gameLoop(now) {
 
 function update(dt, now) {
   const stats = getStats();
-  survivalTime += dt; // 투입 후 경과 시간 (60초 뒤 탈출구 개방)
+  survivalTime += dt;
 
-  const camX = Math.max(0, Math.min(MAP_W - canvas.width, player.x - canvas.width / 2));
-  const camY = Math.max(0, Math.min(MAP_H - canvas.height, player.y - canvas.height / 2));
-  player.angle = Math.atan2((mouse.y + camY) - player.y, (mouse.x + camX) - player.x);
+  // 쿼터뷰 마우스 좌표를 월드 평면 좌표로 역변환하여 정확하게 조준
+  const worldMouse = isoToWorld(mouse.x, mouse.y, player.x, player.y);
+  player.angle = Math.atan2(worldMouse.y - player.y, worldMouse.x - player.x);
 
   const modalOpen = !document.getElementById('loot-modal').classList.contains('hidden') ||
                     !document.getElementById('inv-modal').classList.contains('hidden');
 
-  // 1. 이동 및 폐차·건물 벽 충돌
+  // 1. 이동
   if (!modalOpen) {
-    let dx = 0, dy = 0;
-    if (keys['KeyW'] || keys['ArrowUp']) dy -= 1;
-    if (keys['KeyS'] || keys['ArrowDown']) dy += 1;
-    if (keys['KeyA'] || keys['ArrowLeft']) dx -= 1;
-    if (keys['KeyD'] || keys['ArrowRight']) dx += 1;
-    if (dx !== 0 || dy !== 0) {
+    let ix = 0, iy = 0;
+    if (keys['KeyW'] || keys['ArrowUp']) iy -= 1;
+    if (keys['KeyS'] || keys['ArrowDown']) iy += 1;
+    if (keys['KeyA'] || keys['ArrowLeft']) ix -= 1;
+    if (keys['KeyD'] || keys['ArrowRight']) ix += 1;
+    if (ix !== 0 || iy !== 0) {
+      // 쿼터뷰 화면 방향과 WASD 이동 방향 일치
+      let dx = ix + iy;
+      let dy = iy - ix;
       const len = Math.hypot(dx, dy);
       dx /= len; dy /= len;
       const nx = Math.max(20, Math.min(MAP_W - 20, player.x + dx * stats.speed * dt));
@@ -1296,42 +1544,67 @@ function update(dt, now) {
     }
   }
 
-  // 2. 장전 및 사격
+  // 2. 공용 탄약 소모 장전 & 샷건 산탄 펠릿 발사
   const w = player.equip.weapon;
   if (player.reloading) {
     player.reloadTimer -= dt;
     if (player.reloadTimer <= 0) {
       player.reloading = false;
-      player.ammo = w.magSize;
+      const need = w.magSize - player.ammo;
+      const loaded = consumeReserveAmmo(need);
+      player.ammo += loaded;
     }
   }
 
   player.fireCd = Math.max(0, player.fireCd - dt);
   player.muzzleTimer = Math.max(0, player.muzzleTimer - dt);
   if (mouse.down && !modalOpen && player.fireCd <= 0 && !player.reloading) {
-    if (w.wType !== 'scythe' && player.ammo <= 0) {
+    if (w.wType !== 'melee' && player.ammo <= 0) {
       startReload();
     } else {
       player.fireCd = w.rate;
       player.muzzleTimer = 0.06;
-      if (w.wType !== 'scythe') player.ammo--;
+      if (w.wType !== 'melee') player.ammo--;
       const finalDmg = Math.round(w.dmg * stats.dmgMult);
-      const b = {
-        x: player.x + Math.cos(player.angle) * 24,
-        y: player.y + Math.sin(player.angle) * 24,
-        vx: Math.cos(player.angle) * (w.wType === 'scythe' ? 370 : 940),
-        vy: Math.sin(player.angle) * (w.wType === 'scythe' ? 370 : 940),
-        life: w.range / (w.wType === 'scythe' ? 370 : 940),
-        dmg: finalDmg,
-        owner: mySessionId
-      };
-      bullets.push(b);
-      sendPacket({ type: 'SHOOT', bullet: b });
-      if (w.wType !== 'scythe' && player.ammo === 0) startReload();
+
+      if (w.wType === 'shotgun') {
+        // 샷건: 부채꼴로 여러 발의 산탄(pellets)을 동시 발사
+        const count = w.pellets || 6;
+        for (let p = 0; p < count; p++) {
+          const offset = ((p / (count - 1)) - 0.5) * (w.spread || 0.35) + (Math.random() - 0.5) * 0.05;
+          const ang = player.angle + offset;
+          const spd = 880 + Math.random() * 120;
+          const b = {
+            x: player.x + Math.cos(ang) * 24,
+            y: player.y + Math.sin(ang) * 24,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: w.range / spd,
+            dmg: finalDmg,
+            owner: mySessionId
+          };
+          bullets.push(b);
+          sendPacket({ type: 'SHOOT', bullet: b });
+        }
+      } else {
+        const spd = w.wType === 'melee' ? 380 : 960;
+        const b = {
+          x: player.x + Math.cos(player.angle) * 24,
+          y: player.y + Math.sin(player.angle) * 24,
+          vx: Math.cos(player.angle) * spd,
+          vy: Math.sin(player.angle) * spd,
+          life: w.range / spd,
+          dmg: finalDmg,
+          owner: mySessionId
+        };
+        bullets.push(b);
+        sendPacket({ type: 'SHOOT', bullet: b });
+      }
+      if (w.wType !== 'melee' && player.ammo === 0) startReload();
     }
   }
 
-  // 총알 이동 및 피격 판정
+  // 총알 충돌 및 좀비 처치 전리품(탄약/귀중품) 드랍
   for (let i = bullets.length - 1; i >= 0; i--) {
     const b = bullets[i];
     b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
@@ -1344,8 +1617,7 @@ function update(dt, now) {
         z.hp -= b.dmg;
         hit = true;
         if (z.hp <= 0) {
-          // 좀비 처치 시 바닥에 루팅 가능한 아이템 드랍
-          const dropPool = ['cash_bundle', 'medkit', 'silver_coin', 'grenade', 'gold_watch'];
+          const dropPool = ['ammo_box_s', 'ammo_box_s', 'cash_bundle', 'medkit', 'silver_coin'];
           const pickId = dropPool[Math.floor(Math.random() * dropPool.length)];
           const drop = { ...ITEM_DB[pickId], uid: 'z_' + Math.random().toString(36).slice(2, 9), x: z.x, y: z.y };
           groundItems.push(drop);
@@ -1413,63 +1685,49 @@ function update(dt, now) {
     }
   }
 
-  // 5. 상자 90초 자동 리스폰 & 해킹
+  // 5. 상자 90초 리필 & 해킹
   for (const c of chests) {
     if (c.opened && c.respawnTimer > 0) {
       c.respawnTimer -= dt;
       if (c.respawnTimer <= 0) {
-        c.opened = false;
-        c.respawnTimer = 0;
-        c.items = rollChestLoot(c.zone);
+        c.opened = false; c.respawnTimer = 0; c.items = rollChestLoot(c.zone);
         sendPacket({ type: 'CHEST_UPDATE', chestId: c.id, opened: false, respawnTimer: 0, items: c.items });
       }
     }
   }
 
-  const nearChest = chests.find(c => Math.hypot(player.x - c.x, player.y - c.y) < 50);
+  const nearChest = chests.find(c => Math.hypot(player.x - c.x, player.y - c.y) < 55);
   if (nearChest && (keys['KeyE'] || keys['Space']) && !modalOpen) {
-    if (nearChest.opened) {
-      openLootModal(nearChest);
-    } else {
+    if (nearChest.opened) openLootModal(nearChest);
+    else {
       player.hackProgress += dt / stats.hackTime;
       if (player.hackProgress >= 1) {
         player.hackProgress = 0;
-        nearChest.opened = true;
-        nearChest.respawnTimer = 90; // 1분 30초 뒤 내용물 리스폰
+        nearChest.opened = true; nearChest.respawnTimer = 90;
         sendPacket({ type: 'CHEST_UPDATE', chestId: nearChest.id, opened: true, respawnTimer: 90, items: nearChest.items });
         openLootModal(nearChest);
       }
     }
-  } else {
-    player.hackProgress = 0;
-  }
+  } else player.hackProgress = 0;
 
-  // 6. 탈출구 판정 (투입 60초 이후부터 개방)
+  // 6. 탈출구 판정 (1분 후 개방)
   const extractUnlocked = survivalTime >= 60;
   const inExtract = EXTRACT_ZONES.some(z => player.x > z.x && player.x < z.x + z.w && player.y > z.y && player.y < z.y + z.h);
   if (extractUnlocked && inExtract) {
     player.extractProgress += dt / 3.0;
     if (player.extractProgress >= 1) return endGame(true);
-  } else {
-    player.extractProgress = 0;
-  }
+  } else player.extractProgress = 0;
 
-  // 7. 통합 서버 위치 동기화
+  // 7. 멀티 동기화
   syncTimer += dt;
   if (syncTimer >= 0.08) {
     syncTimer = 0;
     sendPacket({
-      type: 'MOVE',
-      name: currentUser.username,
-      x: Math.round(player.x),
-      y: Math.round(player.y),
+      type: 'MOVE', name: currentUser.username,
+      x: Math.round(player.x), y: Math.round(player.y),
       angle: Number(player.angle.toFixed(2)),
-      hp: player.hp,
-      maxHp: stats.maxHp,
-      skin: currentUser.skin,
-      wType: w?.wType || 'pistol',
-      armorLvl: player.equip.armor?.lvl || 0,
-      hiddenInBush: inBush
+      hp: player.hp, maxHp: stats.maxHp, skin: currentUser.skin,
+      wType: w?.wType || 'pistol', armorLvl: player.equip.armor?.lvl || 0, hiddenInBush: inBush
     });
     for (const [id, p] of Object.entries(otherPlayers)) {
       if (now - p.lastSeen > 3500) delete otherPlayers[id];
@@ -1477,23 +1735,19 @@ function update(dt, now) {
   }
 
   // HUD 갱신
-  const curBuilding = BUILDINGS.find(b => player.x > b.x && player.x < b.x + b.w && player.y > b.y && player.y < b.y + b.h);
-  document.getElementById('hud-zone-name').textContent = `구역: ${curBuilding ? curBuilding.name : '🏙️ 아포칼립스 폐허 도시'}`;
+  const curB = BUILDINGS.find(b => player.x > b.x && player.x < b.x + b.w && player.y > b.y && player.y < b.y + b.h);
+  document.getElementById('hud-zone-name').textContent = `구역: ${curB ? curB.name : '🏙️ 맨해튼 거리 (Avenue & Street)'}`;
   document.getElementById('hud-hp').textContent = `${player.hp}/${stats.maxHp}`;
   document.getElementById('hud-armor').textContent = `${Math.round(getTotalArmorReduction() * 100)}%`;
   document.getElementById('hud-weapon').textContent = w?.name || '맨손';
-  document.getElementById('hud-ammo').textContent = w?.wType === 'scythe' ? '근접 (∞)' : player.reloading ? '장전 중...' : `${player.ammo} / ${w?.magSize}`;
+  const reserve = getTotalReserveAmmo();
+  document.getElementById('hud-ammo').textContent = w?.wType === 'melee' ? '근접 (∞)' : player.reloading ? '장전 중...' : `${player.ammo} / ${reserve}발`;
   document.getElementById('hud-bag').textContent = `${player.bag.length}/${stats.bagCap}`;
   document.getElementById('hud-players').textContent = Object.keys(otherPlayers).length + 1;
 
   const exEl = document.getElementById('hud-extract-status');
-  if (extractUnlocked) {
-    exEl.style.color = '#34d399';
-    exEl.textContent = '개방됨 (탈출 가능!)';
-  } else {
-    exEl.style.color = '#f87171';
-    exEl.textContent = `잠김 (${Math.ceil(60 - survivalTime)}초 후 개방)`;
-  }
+  if (extractUnlocked) { exEl.style.color = '#34d399'; exEl.textContent = '개방됨 (탈출 가능!)'; }
+  else { exEl.style.color = '#f87171'; exEl.textContent = `잠김 (${Math.ceil(60 - survivalTime)}초 후 개방)`; }
 }
 
 function hitObstacle(cx, cy, r) {
@@ -1502,190 +1756,215 @@ function hitObstacle(cx, cy, r) {
   return false;
 }
 
+// 쿼터뷰 3D 직육면체(벽체, 폐차, 상자) 그리기 헬퍼
+function drawIsoBox(ctx, wx, wy, ww, wh, height3d, topColor, leftColor, rightColor, strokeColor) {
+  const p0 = worldToIso(wx, wy, player.x, player.y);
+  const p1 = worldToIso(wx + ww, wy, player.x, player.y);
+  const p2 = worldToIso(wx + ww, wy + wh, player.x, player.y);
+  const p3 = worldToIso(wx, wy + wh, player.x, player.y);
+
+  // 좌측 전면 벽 (p3 -> p2)
+  ctx.beginPath();
+  ctx.moveTo(p3.x, p3.y); ctx.lineTo(p2.x, p2.y);
+  ctx.lineTo(p2.x, p2.y - height3d); ctx.lineTo(p3.x, p3.y - height3d);
+  ctx.closePath(); ctx.fillStyle = leftColor; ctx.fill();
+
+  // 우측 전면 벽 (p2 -> p1)
+  ctx.beginPath();
+  ctx.moveTo(p2.x, p2.y); ctx.lineTo(p1.x, p1.y);
+  ctx.lineTo(p1.x, p1.y - height3d); ctx.lineTo(p2.x, p2.y - height3d);
+  ctx.closePath(); ctx.fillStyle = rightColor; ctx.fill();
+
+  // 상단 옥상면
+  ctx.beginPath();
+  ctx.moveTo(p0.x, p0.y - height3d); ctx.lineTo(p1.x, p1.y - height3d);
+  ctx.lineTo(p2.x, p2.y - height3d); ctx.lineTo(p3.x, p3.y - height3d);
+  ctx.closePath(); ctx.fillStyle = topColor; ctx.fill();
+  if (strokeColor) { ctx.strokeStyle = strokeColor; ctx.lineWidth = 1.5; ctx.stroke(); }
+}
+
+function drawIsoQuad(ctx, wx, wy, ww, wh, fillColor, strokeColor) {
+  const p0 = worldToIso(wx, wy, player.x, player.y);
+  const p1 = worldToIso(wx + ww, wy, player.x, player.y);
+  const p2 = worldToIso(wx + ww, wy + wh, player.x, player.y);
+  const p3 = worldToIso(wx, wy + wh, player.x, player.y);
+  ctx.beginPath();
+  ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y);
+  ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y);
+  ctx.closePath();
+  if (fillColor) { ctx.fillStyle = fillColor; ctx.fill(); }
+  if (strokeColor) { ctx.strokeStyle = strokeColor; ctx.lineWidth = 2; ctx.stroke(); }
+}
+
 function render() {
   const stats = getStats();
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  const camX = Math.max(0, Math.min(MAP_W - canvas.width, player.x - canvas.width / 2));
-  const camY = Math.max(0, Math.min(MAP_H - canvas.height, player.y - canvas.height / 2));
 
-  ctx.save();
-  ctx.translate(-camX, -camY);
+  // 1. 도시 지면 배경
+  ctx.fillStyle = '#151b24';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // 1. 도시 블록 황무지 기반
-  ctx.fillStyle = '#181e28';
-  ctx.fillRect(0, 0, MAP_W, MAP_H);
+  // 화면 내 가시 거리 판정(컬링)
+  const inView = (wx, wy, pad = 1100) => Math.abs(wx - player.x) < pad && Math.abs(wy - player.y) < pad;
 
-  // 2. 아포칼립스 아스팔트 도로망 & 중앙선
-  ctx.fillStyle = '#0f131a';
-  ROADS_H.forEach(ry => ctx.fillRect(0, ry, MAP_W, ROAD_W));
-  ROADS_V.forEach(rx => ctx.fillRect(rx, 0, ROAD_W, MAP_H));
+  // 2. 맨해튼 아스팔트 도로망 (Avenues & Streets)
+  AVENUES.forEach(ax => { if (Math.abs(ax - player.x) < 1400) drawIsoQuad(ctx, ax, 0, ROAD_W, MAP_H, '#0b0e14', null); });
+  STREETS.forEach(sy => { if (Math.abs(sy - player.y) < 1400) drawIsoQuad(ctx, 0, sy, MAP_W, ROAD_W, '#0b0e14', null); });
 
-  ctx.strokeStyle = '#ca8a04';
-  ctx.lineWidth = 3;
-  ctx.setLineDash([28, 24]);
-  ROADS_H.forEach(ry => { ctx.beginPath(); ctx.moveTo(0, ry + ROAD_W/2); ctx.lineTo(MAP_W, ry + ROAD_W/2); ctx.stroke(); });
-  ROADS_V.forEach(rx => { ctx.beginPath(); ctx.moveTo(rx + ROAD_W/2, 0); ctx.lineTo(rx + ROAD_W/2, MAP_H); ctx.stroke(); });
-  ctx.setLineDash([]);
-
-  // 3. 건물 바닥 & 3D 입체 테두리
+  // 3. 건물 바닥면 & 간판
   for (const b of BUILDINGS) {
-    ctx.fillStyle = 'rgba(0,0,0,0.45)';
-    ctx.fillRect(b.x + 14, b.y + 14, b.w, b.h);
-    ctx.fillStyle = b.wall;
-    ctx.fillRect(b.x, b.y, b.w, b.h);
-    ctx.fillStyle = 'rgba(255,255,255,0.22)';
-    ctx.font = 'bold 20px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(b.name, b.x + b.w / 2, b.y + b.h / 2);
+    if (!inView(b.x + b.w/2, b.y + b.h/2, 1500)) continue;
+    drawIsoQuad(ctx, b.x, b.y, b.w, b.h, b.wall, '#283242');
+    const centerIso = worldToIso(b.x + b.w/2, b.y + b.h/2, player.x, player.y);
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
+    ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(b.name, centerIso.x, centerIso.y);
   }
 
-  // 4. 탈출구 (1분 전에는 붉은색 잠금, 1분 후 초록색 개방)
+  // 4. 탈출구
   const extractUnlocked = survivalTime >= 60;
   for (const z of EXTRACT_ZONES) {
-    ctx.fillStyle = extractUnlocked ? 'rgba(16, 185, 129, 0.24)' : 'rgba(239, 68, 68, 0.18)';
-    ctx.fillRect(z.x, z.y, z.w, z.h);
-    ctx.strokeStyle = extractUnlocked ? '#10b981' : '#ef4444';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(z.x, z.y, z.w, z.h);
+    if (!inView(z.x, z.y, 1200)) continue;
+    drawIsoQuad(ctx, z.x, z.y, z.w, z.h, extractUnlocked ? 'rgba(16,185,129,0.25)' : 'rgba(239,68,68,0.2)', extractUnlocked ? '#10b981' : '#ef4444');
+    const ci = worldToIso(z.x + z.w/2, z.y + z.h/2, player.x, player.y);
     ctx.fillStyle = extractUnlocked ? '#6ee7b7' : '#fca5a5';
-    ctx.font = 'bold 13px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(extractUnlocked ? '🚁 EXIT (탈출 개방)' : `🔒 잠김 (${Math.ceil(60 - survivalTime)}s)`, z.x + z.w / 2, z.y + z.h / 2);
+    ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(extractUnlocked ? '🚁 EXIT (탈출 개방)' : `🔒 잠김 (${Math.ceil(60 - survivalTime)}s)`, ci.x, ci.y);
   }
 
-  // 5. 3D 입체 벽체 (정면 벽 높이 + 상단 옥상면)
-  for (const w of WALLS) {
-    ctx.fillStyle = '#05070b';
-    ctx.fillRect(w.x, w.y - w.h3d, w.w, w.h + w.h3d);
-    ctx.fillStyle = '#334155';
-    ctx.fillRect(w.x, w.y - w.h3d, w.w, w.h);
-  }
-
-  // 6. 도로 위 3D 폐차 장애물
-  for (const c of WRECK_CARS) {
-    if (c.x < camX - 100 || c.x > camX + canvas.width + 100 || c.y < camY - 100 || c.y > camY + canvas.height + 100) continue;
-    ctx.fillStyle = 'rgba(0,0,0,0.5)';
-    ctx.fillRect(c.x + 5, c.y + 5, c.w, c.h);
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(c.x, c.y - 10, c.w, c.h + 10);
-    ctx.fillStyle = c.color;
-    ctx.fillRect(c.x, c.y - 10, c.w, c.h);
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(c.x + 12, c.y - 7, c.w - 24, c.h - 6);
-  }
-
-  // 7. 3D 보급 상자
-  for (const c of chests) {
-    if (c.x < camX - 60 || c.x > camX + canvas.width + 60 || c.y < camY - 60 || c.y > camY + canvas.height + 60) continue;
-    ctx.fillStyle = 'rgba(0,0,0,0.45)';
-    ctx.fillRect(c.x - 13, c.y - 10, 32, 32);
-    ctx.fillStyle = c.opened ? '#1e293b' : '#78350f';
-    ctx.fillRect(c.x - 16, c.y - 22, 32, 36);
-    ctx.fillStyle = c.opened ? '#334155' : '#d97706';
-    ctx.fillRect(c.x - 16, c.y - 22, 32, 26);
-    ctx.strokeStyle = c.opened ? '#475569' : '#fef08a';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(c.x - 16, c.y - 22, 32, 26);
-  }
-
-  // 8. 바닥에 떨어진 전리품 (좀비 드랍 & 유저 버린 템)
+  // 5. 바닥 전리품
   for (const g of groundItems) {
+    if (!inView(g.x, g.y, 900)) continue;
+    const gi = worldToIso(g.x, g.y, player.x, player.y);
     const col = g.rarity === 'legendary' ? '#f59e0b' : g.rarity === 'mythic' ? '#ef4444' : g.rarity === 'epic' ? '#a855f7' : g.rarity === 'superrare' ? '#38bdf8' : '#94a3b8';
-    ctx.beginPath(); ctx.arc(g.x, g.y, 9, 0, Math.PI * 2);
-    ctx.fillStyle = col; ctx.fill();
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.fillStyle = col; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(`${g.name} [F]`, g.x, g.y - 13);
+    ctx.beginPath(); ctx.ellipse(gi.x, gi.y, 9, 5, 0, 0, Math.PI * 2);
+    ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = col; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(`${g.name} [F]`, gi.x, gi.y - 10);
   }
 
-  // 9. 시야 내 좀비 + 체력바
-  for (const z of zombies) {
-    if (!isPointVisible(z.x, z.y, stats.visionDist)) continue;
-    drawDuck3D(ctx, z.x, z.y, z.angle, null, true);
-    drawOverheadBar(ctx, z.x, z.y, z.name, z.hp, z.maxHp, '#fca5a5');
-  }
+  // 6. 깊이 정렬(Painter's Algorithm: wx + wy 순으로 3D 벽체·폐차·상자·캐릭터 렌더링)
+  const renderables = [];
 
-  // 10. 시야 내 다른 플레이어 + 체력바
-  for (const op of Object.values(otherPlayers)) {
-    if (op.hiddenInBush || !isPointVisible(op.x, op.y, stats.visionDist)) continue;
-    drawDuck3D(ctx, op.x, op.y, op.angle, op.skin, false, op.wType, op.armorLvl, false);
-    drawOverheadBar(ctx, op.x, op.y, op.name, op.hp ?? 100, op.maxHp ?? 100, '#f8fafc');
-  }
+  WALLS.forEach(w => {
+    if (inView(w.x + w.w/2, w.y + w.h/2, 1200)) {
+      renderables.push({ depth: w.x + w.w/2 + w.y + w.h/2, draw: () => drawIsoBox(ctx, w.x, w.y, w.w, w.h, w.h3d, w.roof || '#334155', '#0f172a', '#1e293b', '#475569') });
+    }
+  });
 
-  // 11. 내 오리 + 체력바
+  WRECK_CARS.forEach(c => {
+    if (inView(c.x, c.y, 1000)) {
+      renderables.push({ depth: c.x + c.w/2 + c.y + c.h/2, draw: () => drawIsoBox(ctx, c.x, c.y, c.w, c.h, 16, c.color, '#0f172a', '#1e293b', '#090d16') });
+    }
+  });
+
+  chests.forEach(c => {
+    if (inView(c.x, c.y, 1000)) {
+      renderables.push({ depth: c.x + c.y, draw: () => drawIsoBox(ctx, c.x - 16, c.y - 16, 32, 32, 20, c.opened ? '#334155' : '#d97706', '#451a03', '#78350f', c.opened ? '#475569' : '#fef08a') });
+    }
+  });
+
+  zombies.forEach(z => {
+    if (inView(z.x, z.y, 950) && isPointVisible(z.x, z.y, stats.visionDist)) {
+      renderables.push({ depth: z.x + z.y, draw: () => {
+        const zi = worldToIso(z.x, z.y, player.x, player.y);
+        drawDuckIso3D(ctx, zi.x, zi.y, z.angle, null, true);
+        drawOverheadBar(ctx, zi.x, zi.y, z.name, z.hp, z.maxHp, '#fca5a5');
+      }});
+    }
+  });
+
+  Object.values(otherPlayers).forEach(op => {
+    if (!op.hiddenInBush && inView(op.x, op.y, 950) && isPointVisible(op.x, op.y, stats.visionDist)) {
+      renderables.push({ depth: op.x + op.y, draw: () => {
+        const oi = worldToIso(op.x, op.y, player.x, player.y);
+        drawDuckIso3D(ctx, oi.x, oi.y, op.angle, op.skin, false, op.wType, op.armorLvl, false);
+        drawOverheadBar(ctx, oi.x, oi.y, op.name, op.hp ?? 100, op.maxHp ?? 100, '#f8fafc');
+      }});
+    }
+  });
+
   const inBush = BUSHES.some(b => Math.hypot(player.x - b.x, player.y - b.y) < b.r - 10);
-  ctx.globalAlpha = inBush ? 0.45 : 1.0;
-  drawDuck3D(ctx, player.x, player.y, player.angle, currentUser.skin, false, player.equip.weapon?.wType, player.equip.armor?.lvl || 0, player.muzzleTimer > 0);
-  ctx.globalAlpha = 1.0;
-  drawOverheadBar(ctx, player.x, player.y, currentUser.username, player.hp, stats.maxHp, '#fbbf24');
+  renderables.push({ depth: player.x + player.y, draw: () => {
+    const pi = worldToIso(player.x, player.y, player.x, player.y);
+    ctx.globalAlpha = inBush ? 0.45 : 1.0;
+    drawDuckIso3D(ctx, pi.x, pi.y, player.angle, currentUser.skin, false, player.equip.weapon?.wType, player.equip.armor?.lvl || 0, player.muzzleTimer > 0);
+    ctx.globalAlpha = 1.0;
+    drawOverheadBar(ctx, pi.x, pi.y, currentUser.username, player.hp, stats.maxHp, '#fbbf24');
+  }});
 
-  // 12. 총알 & 투척물
+  renderables.sort((a, b) => a.depth - b.depth);
+  renderables.forEach(r => r.draw());
+
+  // 7. 총알, 수류탄, 가로수 부쉬, 연막
   ctx.fillStyle = '#fef08a';
-  for (const b of bullets) { ctx.beginPath(); ctx.arc(b.x, b.y, 3.8, 0, Math.PI * 2); ctx.fill(); }
+  for (const b of bullets) {
+    const bi = worldToIso(b.x, b.y, player.x, player.y);
+    ctx.beginPath(); ctx.arc(bi.x, bi.y - 6, 3.5, 0, Math.PI * 2); ctx.fill();
+  }
   ctx.fillStyle = '#0f172a';
-  for (const g of grenades) { ctx.beginPath(); ctx.arc(g.x, g.y, 6, 0, Math.PI * 2); ctx.fill(); }
+  for (const g of grenades) {
+    const gi = worldToIso(g.x, g.y, player.x, player.y);
+    ctx.beginPath(); ctx.arc(gi.x, gi.y - 4, 5.5, 0, Math.PI * 2); ctx.fill();
+  }
 
-  // 13. 3D 입체 수풀(부쉬)
   for (const b of BUSHES) {
-    if (b.x < camX - 80 || b.x > camX + canvas.width + 80 || b.y < camY - 80 || b.y > camY + canvas.height + 80) continue;
-    ctx.beginPath(); ctx.arc(b.x, b.y - 6, b.r, 0, Math.PI * 2);
+    if (!inView(b.x, b.y, 950)) continue;
+    const bi = worldToIso(b.x, b.y, player.x, player.y);
+    ctx.beginPath(); ctx.ellipse(bi.x, bi.y - 8, b.r * 0.78, b.r * 0.55, 0, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(20, 83, 45, 0.82)'; ctx.fill();
   }
 
-  // 14. 연막 연기
   for (const s of smokes) {
-    if (s.timer <= 0) {
-      ctx.beginPath(); ctx.arc(s.x, s.y, 125, 0, Math.PI * 2);
+    if (s.timer <= 0 && inView(s.x, s.y, 950)) {
+      const si = worldToIso(s.x, s.y, player.x, player.y);
+      ctx.beginPath(); ctx.ellipse(si.x, si.y - 10, 110, 75, 0, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(148, 163, 184, 0.88)'; ctx.fill();
     }
   }
 
-  // 15. 해킹 / 탈출 / 장전 진행 바
+  // 해킹 / 탈출 / 장전 게이지
   if (player.hackProgress > 0 || player.extractProgress > 0 || player.reloading) {
     const p = player.reloading ? (1 - player.reloadTimer / player.equip.weapon.reloadTime) : Math.max(player.hackProgress, player.extractProgress);
-    ctx.fillStyle = '#05070b'; ctx.fillRect(player.x - 35, player.y + 24, 70, 8);
+    const pi = worldToIso(player.x, player.y, player.x, player.y);
+    ctx.fillStyle = '#04060a'; ctx.fillRect(pi.x - 35, pi.y + 18, 70, 8);
     ctx.fillStyle = player.reloading ? '#38bdf8' : player.hackProgress > 0 ? '#f59e0b' : '#10b981';
-    ctx.fillRect(player.x - 35, player.y + 24, 70 * p, 8);
+    ctx.fillRect(pi.x - 35, pi.y + 18, 70 * p, 8);
   }
 
-  ctx.restore();
-
-  // 전방 원뿔 시야 어둠 마스크
-  const sx = player.x - camX, sy = player.y - camY;
+  // 8. 전방 원뿔 시야 어둠 마스크
+  const sx = canvas.width / 2, sy = canvas.height / 2;
+  const isoAngle = Math.atan2(
+    (Math.cos(player.angle) + Math.sin(player.angle)) * 0.44,
+    (Math.cos(player.angle) - Math.sin(player.angle)) * 0.78
+  );
   fogCtx.globalCompositeOperation = 'source-over';
-  fogCtx.fillStyle = 'rgba(5, 7, 11, 0.84)';
+  fogCtx.fillStyle = 'rgba(4, 6, 10, 0.82)';
   fogCtx.fillRect(0, 0, fogCanvas.width, fogCanvas.height);
 
   fogCtx.globalCompositeOperation = 'destination-out';
   const nearGrad = fogCtx.createRadialGradient(sx, sy, 40, sx, sy, 130);
-  nearGrad.addColorStop(0, 'rgba(0,0,0,1)');
-  nearGrad.addColorStop(1, 'rgba(0,0,0,0)');
+  nearGrad.addColorStop(0, 'rgba(0,0,0,1)'); nearGrad.addColorStop(1, 'rgba(0,0,0,0)');
   fogCtx.fillStyle = nearGrad;
   fogCtx.beginPath(); fogCtx.arc(sx, sy, 130, 0, Math.PI * 2); fogCtx.fill();
 
-  const coneGrad = fogCtx.createRadialGradient(sx, sy, 60, sx, sy, stats.visionDist);
-  coneGrad.addColorStop(0, 'rgba(0,0,0,1)');
-  coneGrad.addColorStop(0.8, 'rgba(0,0,0,0.92)');
-  coneGrad.addColorStop(1, 'rgba(0,0,0,0)');
+  const coneGrad = fogCtx.createRadialGradient(sx, sy, 60, sx, sy, stats.visionDist * 0.78);
+  coneGrad.addColorStop(0, 'rgba(0,0,0,1)'); coneGrad.addColorStop(0.8, 'rgba(0,0,0,0.92)'); coneGrad.addColorStop(1, 'rgba(0,0,0,0)');
   fogCtx.fillStyle = coneGrad;
-  fogCtx.beginPath();
-  fogCtx.moveTo(sx, sy);
-  fogCtx.arc(sx, sy, stats.visionDist, player.angle - 0.92, player.angle + 0.92);
-  fogCtx.closePath();
-  fogCtx.fill();
-
+  fogCtx.beginPath(); fogCtx.moveTo(sx, sy);
+  fogCtx.arc(sx, sy, stats.visionDist * 0.78, isoAngle - 0.92, isoAngle + 0.92);
+  fogCtx.closePath(); fogCtx.fill();
   ctx.drawImage(fogCanvas, 0, 0);
 
-  // 우측 상단(TOP-RIGHT) 전술 미니맵
-  const mmW = 180, mmH = 140, mmX = canvas.width - mmW - 14, mmY = 12;
-  ctx.fillStyle = 'rgba(11, 15, 23, 0.9)';
+  // 9. 우측 상단 맨해튼 전술 미니맵
+  const mmW = 175, mmH = 175, mmX = canvas.width - mmW - 14, mmY = 12;
+  ctx.fillStyle = 'rgba(11, 15, 23, 0.92)';
   ctx.fillRect(mmX, mmY, mmW, mmH);
   ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; ctx.strokeRect(mmX, mmY, mmW, mmH);
 
-  // 미니맵 도로 표시
-  ctx.fillStyle = '#1e293b';
-  ROADS_H.forEach(ry => ctx.fillRect(mmX, mmY + (ry / MAP_H) * mmH, mmW, 2));
-  ROADS_V.forEach(rx => ctx.fillRect(mmX + (rx / MAP_W) * mmW, mmY, 2, mmH));
+  ctx.fillStyle = '#090d16';
+  AVENUES.forEach(ax => ctx.fillRect(mmX + (ax / MAP_W) * mmW, mmY, 2, mmH));
+  STREETS.forEach(sy => ctx.fillRect(mmX, mmY + (sy / MAP_H) * mmH, mmW, 2));
 
   BUILDINGS.forEach(b => {
     ctx.fillStyle = b.roof;
